@@ -10,9 +10,10 @@ tags:
 - types
 - narrowing
 created: '2026-07-15'
-updated: '2026-07-15'
+updated: '2026-12-02'
 source_skill: study-walkthrough
-flashcard_ids: []
+flashcard_ids:
+- cmx5rmr1c00053g1aatqaht50
 ---
 
 # Discriminated union narrowing

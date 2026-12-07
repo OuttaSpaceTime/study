@@ -13,7 +13,7 @@ tags:
 - schema-design
 - data-modeling
 created: '2026-11-11'
-updated: '2026-11-20'
+updated: '2026-12-02'
 source_skill: study-walkthrough
 flashcard_ids:
 - cmwbt5fbd0000s71a7jyinisa
@@ -36,6 +36,9 @@ flashcard_ids:
 - cmwomcar60002jj1axtmg7f7s
 - cmwomnrl20003jj1ah7010tnw
 - cmwomxi8q0004jj1azac4euuu
+- cmx5rmw940000na1abgiz78hk
+- cmx5rmz070001na1akmkm7n9f
+- cmx5rn1ba0002na1a8m2n87ko
 explorables:
 - https://claude.ai/artifact/SpWnxwZAjPCj3XMH3nbE82
 ---
