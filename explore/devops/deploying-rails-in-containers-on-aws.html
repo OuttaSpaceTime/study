@@ -512,8 +512,8 @@ function buildContainer(root, saved = {}) {
     el("div", { class: "stack-col" }, el("h4", {}, "Container"), ctStack));
 
   const STEPS = [
-    { lead: "Both stacks start on the same host: the hardware, and the host's Linux <b>kernel</b>. The kernel is the one program that talks to the hardware. It runs processes, hands out memory and owns the network card." },
-    { lead: "The VM gets fake hardware from a <b>hypervisor</b>, then boots a whole computer on it: its own guest kernel and a full operating system. That boot takes tens of seconds, and every VM pays memory for a second kernel." },
+    { lead: "Both stacks start on the same host: the hardware, and the host's Linux <b>kernel</b>. The kernel is the one program that talks to the hardware. Every other program asks it for anything real (read a file, get memory, open a connection) through <b>system calls</b>. Everything else, the tools and libraries that make those calls, is called <b>userland</b>." },
+    { lead: "A <b>hypervisor</b> splits one machine into several virtual ones, showing each fake hardware. The VM boots a whole computer on it: its own guest kernel and a full operating system. That takes tens of seconds, and every VM pays memory for a second kernel. (On AWS an EC2 instance is itself such a VM; in this scene it is the host.)" },
     { lead: "The container side has no hypervisor. The runtime unpacks the image's files and starts your Rails process.",
       q: "Which kernel does the Rails process inside the container run on?",
       choices: [{ id: "own", label: "A kernel shipped in the image" }, { id: "host", label: "The host's kernel" }, { id: "emu", label: "None: Docker emulates one" }],
@@ -683,7 +683,7 @@ function buildSort(root, saved = {}) {
     { id: "pg", label: "Postgres (a service in your docker-compose.yml)", bucket: "outside", worked: true,
       why: "In production it becomes a managed database such as RDS. A database must outlive every deploy, and a container's own disk is thrown away whenever the container is replaced." },
     { id: "key", label: "RAILS_MASTER_KEY", bucket: "inject", hint: "Would you want it readable by anyone who can pull the image?",
-      why: "ECS reads it from Secrets Manager or Parameter Store when the task starts and hands it to the container as an environment variable. The Dockerfile even precompiles assets with <code>SECRET_KEY_BASE_DUMMY=1</code>, so no real secret lands in an image layer." },
+      why: "ECS, the AWS service that runs your containers, reads it from a secret store (Secrets Manager or Parameter Store) at start and hands it to the container as an environment variable. The Dockerfile even precompiles assets with <code>SECRET_KEY_BASE_DUMMY=1</code>, so no real secret lands in an image layer." },
     { id: "dburl", label: "The database address (DATABASE_URL)", bucket: "inject", hint: "Is it the same on staging and production?",
       why: "Staging and production run the same image against different databases. The address is configuration, not code." },
     { id: "uploads", label: "Files users upload (Active Storage)", bucket: "outside", hint: "What happens to a container's disk at the next deploy?",
@@ -749,7 +749,7 @@ function buildRollout(root, saved = {}) {
   const TRAFFIC = { yes: "receives requests", no: "no requests", open: "open requests only", none: "", "?": "?" };
   const TILES = [{ id: "v1a", v: "v1" }, { id: "v1b", v: "v1" }, { id: "v2a", v: "v2" }, { id: "v2b", v: "v2" }];
   const prose = el("p", { class: "prose" },
-    "An ECS service keeps 2 tasks of your app running behind a load balancer. You deploy v2 with the service defaults: at least 100% of the desired count healthy, at most 200% running.");
+    "ECS (Elastic Container Service) runs your containers on AWS. A task is one running copy of your app. Here, an ECS service keeps 2 tasks running behind a load balancer. You deploy v2 with the defaults: at least 100% of the desired count healthy, at most 200% running.");
 
   const top = el("div", { class: "ro-top" });
   const tileEls = TILES.map(tl => {
@@ -764,7 +764,7 @@ function buildRollout(root, saved = {}) {
 
   const STEPS = [
     { clock: "0:00", before: ["serve", "serve", "off", "off"],
-      lead: "Two v1 tasks serve all traffic. You pushed image v2 to ECR and registered a new task definition revision that points at it. The service starts a deployment." },
+      lead: "Two v1 tasks serve all traffic. You pushed image v2 to ECR, the AWS image registry, and registered a new revision of the task definition (the recipe for a task: image, CPU, memory, env vars) that points at it. The service starts a deployment." },
     { clock: "0:15", before: ["serve", "serve", "boot", "boot"],
       lead: "The service may run up to 200% of the desired count (4 tasks) and must keep 100% (2 tasks) healthy. So it starts two v2 tasks next to the old ones. Nothing is stopped yet." },
     { clock: "0:45", before: ["serve", "serve", "check", "check"], hlTiles: [2, 3],
@@ -829,7 +829,7 @@ function buildMigrations(root, saved = {}) {
       v1: { ok: false, res: "Every v1 page that reads or writes users.name raises an error, until the last v1 task has drained.", err: "PG::UndefinedColumn: ERROR: column users.name does not exist" },
       v2: { ok: true, res: "Reads and writes full_name. Fine." },
       verdict: "Breaks v1 for the whole overlap.",
-      safe: "Expand, then contract: add <code>full_name</code>, deploy code that writes both and reads the new one, backfill, and drop <code>name</code> in a later deploy." },
+      safe: "Expand, then contract, over several deploys: add <code>full_name</code>; write both columns but still read <code>name</code>; once every running task writes both, backfill the old rows; switch reads to <code>full_name</code>; stop using <code>name</code>; drop it last." },
     { id: "drop", label: "Drop a column v2 stopped using", code: "remove_column :users, :legacy_flag",
       v1: { ok: false, res: "Creating a user on v1 fails. v1's Active Record loaded the column list at boot and, with Rails 7+ defaults, writes every column on INSERT.", err: "PG::UndefinedColumn: ERROR: column \"legacy_flag\" of relation \"users\" does not exist" },
       v2: { ok: true, res: "Never mentions the column. Fine." },

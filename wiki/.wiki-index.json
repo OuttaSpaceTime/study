@@ -1850,10 +1850,13 @@
       "cmwomc0b30001jj1agk3dqzex",
       "cmwomcar60002jj1axtmg7f7s",
       "cmwomnrl20003jj1ah7010tnw",
-      "cmwomxi8q0004jj1azac4euuu"
+      "cmwomxi8q0004jj1azac4euuu",
+      "cmx5rmw940000na1abgiz78hk",
+      "cmx5rmz070001na1akmkm7n9f",
+      "cmx5rn1ba0002na1a8m2n87ko"
     ],
     "created": "2026-11-11",
-    "updated": "2026-11-20"
+    "updated": "2026-12-02"
   },
   "sql/indexes": {
     "file": "sql/indexes.md",
@@ -1957,9 +1960,11 @@
       "Related Concepts",
       "References"
     ],
-    "flashcard_ids": [],
+    "flashcard_ids": [
+      "cmx5rmr1c00053g1aatqaht50"
+    ],
     "created": "2026-07-15",
-    "updated": "2026-07-15"
+    "updated": "2026-12-02"
   },
   "typescript/type-guards-and-inferred-predicates": {
     "file": "typescript/type-guards-and-inferred-predicates.md",
@@ -1988,5 +1993,56 @@
     "flashcard_ids": [],
     "created": "2026-07-15",
     "updated": "2026-07-15"
+  },
+  "devops/deploying-rails-in-containers-on-aws": {
+    "file": "devops/deploying-rails-in-containers-on-aws.md",
+    "title": "Deploying Rails in Containers on AWS",
+    "aliases": [
+      "dockerized rails deployment",
+      "rails on ecs",
+      "container deployment",
+      "docker deployment",
+      "rolling deploy migrations"
+    ],
+    "tags": [
+      "devops",
+      "docker",
+      "containers",
+      "deployment",
+      "rails",
+      "aws"
+    ],
+    "sections": [
+      "TL;DR",
+      "What a Container Is",
+      "Image vs Container",
+      "Why Deploy with Containers",
+      "The Build Cache",
+      "The Rails Dockerfile",
+      "Config and State",
+      "Running on ECS",
+      "Rolling Deploys",
+      "Migrations in a Rolling Deploy",
+      "Tradeoffs & Gotchas",
+      "Related Concepts",
+      "References"
+    ],
+    "flashcard_ids": [
+      "cmxbxin7j0000481a4i2a9v3k",
+      "cmxbxiqs30001481am3bewqoz",
+      "cmxbxivbm0002481aly0es7z3",
+      "cmxbxiyzb0003481a7ozkp493",
+      "cmxbxj3ej0004481aw2p6fzg7",
+      "cmxbxj8230005481av5bzuhz4",
+      "cmxbxjc4u0006481a15gth8z7",
+      "cmxbxjjkx0007481aqdw4s9l3",
+      "cmxbxjoc30008481ahs95nxfn",
+      "cmxbxjrlq0009481aptmabvw0",
+      "cmxbxjv77000a481aal2f7pt4",
+      "cmxbxjyzy000b481ay3776p9g",
+      "cmxbxk2kf000c481akmzzhus4"
+    ],
+    "created": "2026-12-07",
+    "updated": "2026-12-07"
   }
 }
