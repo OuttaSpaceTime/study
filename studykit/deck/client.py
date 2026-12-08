@@ -53,7 +53,7 @@ def iso(value: datetime) -> str:
 
 @dataclass(frozen=True)
 class CardRecord:
-    """A card as `cardRecords` returns it (agentic-spaced-repetition's src/core/card-records.ts)."""
+    """A card as `cardRecords` returns it (agentic-spaced-repetition's src/core/deck/card-records.ts)."""
 
     id: str
     deck_id: str

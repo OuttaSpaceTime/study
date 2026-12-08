@@ -142,7 +142,7 @@ Example when nothing is due:
 
 > Starting session — 30 due + 3 new, 15 new held back (pressure: warn). `maxNewCards: 3`.
 
-**Difficulty levers — derive from the Phase 1 calibration verdict.** The band percentages below and the 2-point margin restate the constants in agentic-spaced-repetition's `src/core/calibration.ts` — retune them there, then update this table to match.
+**Difficulty levers — derive from the Phase 1 calibration verdict.** The band percentages below and the 2-point margin restate the constants in agentic-spaced-repetition's `src/core/reports/calibration.ts` — retune them there, then update this table to match.
 
 | Verdict | Staging (`2a`) | Missing-half follow-up † | Generation prompt † |
 |---|---|---|---|
