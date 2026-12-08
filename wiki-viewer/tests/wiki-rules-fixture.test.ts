@@ -1,7 +1,7 @@
 // The wiki parsing rules both readers implement, pinned by one fixture.
 //
-// ../tests/fixtures/wiki-rules.json is also run by tests/test_wiki_rules_fixture.py
-// against the Python side (scripts/wiki). Each reader keeps its own
+// ../tests/fixtures/wiki-rules.json is also run by tests/wiki/test_rules_fixture.py
+// against the Python side (studykit/wiki). Each reader keeps its own
 // implementation; the fixture is what makes them agree.
 import fs from "node:fs";
 import path from "node:path";

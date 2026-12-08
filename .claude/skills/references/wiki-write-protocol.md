@@ -6,7 +6,7 @@ Shared protocol for all skills that write to the developer wiki. Include this re
 
 - Wiki directory: `wiki/` (Obsidian vault root)
 - Index file: `wiki/.wiki-index.json`
-- Scripts: `scripts/wiki-write`, `scripts/lint`
+- Scripts: `bin/wiki-write`, `bin/lint`
 - qmd: local hybrid search (BM25 + vector + rerank) via `mcp__qmd__query`, or the `qmd` CLI
 
 ## "Write Wiki" Flow
@@ -69,7 +69,7 @@ Content...
 
 Write short, concrete sentences in active voice. If a sentence feels long, cut it in half.
 
-These rules are enforced by `scripts/lint`. **Internalize them before drafting** — fixing prose after the fact takes multiple passes touching every page. The lint catches all em-dashes (including in headings, link text, and list-item descriptions) and most prose-colons.
+These rules are enforced by `bin/lint`. **Internalize them before drafting** — fixing prose after the fact takes multiple passes touching every page. The lint catches all em-dashes (including in headings, link text, and list-item descriptions) and most prose-colons.
 
 ### The two rules that cause the most cleanup churn
 
@@ -114,7 +114,7 @@ Two rules override the casing, because headings routinely start with code:
 - **The first word keeps whatever case you wrote.** `## not as a Filter` and `## on_delete vs dependent` stay as-is, since Title Case would otherwise capitalize a case-sensitive identifier.
 - **Identifiers are never recased.** Anything in backticks, containing `_ ( ) . / @ #` or a digit, written in ALL CAPS, or carrying internal capitals is left verbatim: `` `delegated_type` ``, `inject()`, `Zone.js`, `NG0203`, `strictNullChecks`.
 
-Bare identifiers that read as ordinary words (`included`, `dependent`, `scope`, `namespace`, `module`) are also preserved. If a new one bites, add it to `KEEP_VERBATIM` in `scripts/wiki/headings.py` rather than reworking the heading.
+Bare identifiers that read as ordinary words (`included`, `dependent`, `scope`, `namespace`, `module`) are also preserved. If a new one bites, add it to `KEEP_VERBATIM` in `studykit/wiki/headings.py` rather than reworking the heading.
 
 | ❌ wrong                                 | ✅ right                                  |
 | ---------------------------------------- | ----------------------------------------- |
@@ -160,7 +160,7 @@ When in doubt, cut the sentence in half.
 
 If lint flags many em-dashes or prose-colons after writing, do the cleanup in **one tool only**. The `Edit` tool errors with "File has been modified since read" if a Python script touched the file in the same session. Pick one path:
 
-- **Python script** (preferred for >5 replacements across multiple files): one pass with all replacements, then re-run `scripts/wiki-write` to refresh embeddings.
+- **Python script** (preferred for >5 replacements across multiple files): one pass with all replacements, then re-run `bin/wiki-write` to refresh embeddings.
 - **Edit tool** (preferred for ≤5 replacements in one file): use `replace_all=true` for repeated patterns.
 
 Do not intermix.
@@ -209,7 +209,7 @@ Write to `wiki/<folder>/<slug>.md` where slug is the slugified title (lowercase,
 ### Step 8: Run Write Script
 
 ```bash
-scripts/wiki-write wiki/<folder>/<slug>.md
+bin/wiki-write wiki/<folder>/<slug>.md
 ```
 
 This updates the index, refreshes the qmd search index (`qmd update` + `qmd embed`), and runs lint.
@@ -221,10 +221,10 @@ Parse the JSON output:
 
 ### Step 9: Append Session Log
 
-Append with `scripts/log-append "<Skill Name>"` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It creates the day's file and header and numbers the session.
+Append with `bin/log-append "<Skill Name>"` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It creates the day's file and header and numbers the session.
 
 ```bash
-scripts/log-append "<Skill Name>" <<'EOF'
+bin/log-append "<Skill Name>" <<'EOF'
 Topic: <topic>
 Wiki updates: [[folder/page-name]] created|extended
 EOF
@@ -279,7 +279,7 @@ A topic is a folder and a tag, not a page. There are no index or map-of-content 
 
 - Tag every page with its folder name, and with its sub-folder name when it sits in one (`tags: [rails, routing, ...]`), plus the subject tags it shares with pages elsewhere (`api-design`, `security`).
 - Tags are what holds a topic together without links: the graph pulls pages that share a tag towards each other, and its "Around the open page" view includes pages that share a tag with the open one. A page with no shared tags and no links floats alone.
-- One level of sub-folders is the maximum (`wiki/rails/routing/`). Split a folder by hand when one tag clusters many of its pages: `git mv` them into `wiki/<folder>/<tag>/`, rewrite their `[[<folder>/<slug>]]` wikilinks to `[[<folder>/<tag>/<slug>]]` everywhere, then re-run `scripts/wiki-write` on each page.
+- One level of sub-folders is the maximum (`wiki/rails/routing/`). Split a folder by hand when one tag clusters many of its pages: `git mv` them into `wiki/<folder>/<tag>/`, rewrite their `[[<folder>/<slug>]]` wikilinks to `[[<folder>/<tag>/<slug>]]` everywhere, then re-run `bin/wiki-write` on each page.
 - Don't create a page whose only job is to list other pages.
 
 ## Linking Rules Summary
@@ -301,7 +301,7 @@ A topic is a folder and a tag, not a page. There are no index or map-of-content 
 | `created` | date | Yes | ISO date of creation |
 | `updated` | date | Yes | ISO date of last update |
 | `source_skill` | string | Yes | Which skill created this page |
-| `flashcard_ids` | array | No | Associated SRS flashcard IDs. Auto-filled to `[]` by `scripts/wiki-write` if missing. Drives the wiki-viewer's per-page flashcard modal and `/study`'s post-session page suggestions, so keep it accurate when a page's cards change. |
+| `flashcard_ids` | array | No | Associated SRS flashcard IDs. Auto-filled to `[]` by `bin/wiki-write` if missing. Drives the wiki-viewer's per-page flashcard modal and `/study`'s post-session page suggestions, so keep it accurate when a page's cards change. |
 | `explorables` | array | No (optional) | claude.ai artifact URLs of the interactive pages `/study-walkthrough` built for this page (the global `explorable` skill), main one first. Omvida shows an Explore button for each. Lint requires a list of `https://` URLs. |
 
-**The schema is closed.** The table above plus `lint_ignore` is the complete set of permitted keys; `scripts/lint` reports anything else as a `forbidden-field` **error**. That includes the retired scheduling fields (`next_review`, `review_interval`, `last_deepened`) — wiki pages are not scheduled, only flashcards are studied — and earlier retirements like `depth`, `probe_sections` and `allow_orphan` (the orphan check went with the index pages). Adding a genuinely new field means adding it to `ALLOWED_FIELDS` in `scripts/wiki/lint/structure.py` first.
+**The schema is closed.** The table above plus `lint_ignore` is the complete set of permitted keys; `bin/lint` reports anything else as a `forbidden-field` **error**. That includes the retired scheduling fields (`next_review`, `review_interval`, `last_deepened`) — wiki pages are not scheduled, only flashcards are studied — and earlier retirements like `depth`, `probe_sections` and `allow_orphan` (the orphan check went with the index pages). Adding a genuinely new field means adding it to `ALLOWED_FIELDS` in `studykit/wiki/lint/structure.py` first.

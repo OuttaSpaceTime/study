@@ -1,7 +1,7 @@
 # Card quality
 
 What makes a flashcard flawed, in one place: the card-quality gate
-(`scripts/card-quality-gate`, a hook on every `create_card`, `update_card`, `create_code_card` and
+(`bin/card-quality-gate`, a hook on every `create_card`, `update_card`, `create_code_card` and
 `update_code_card`) judges each card
 written against it, and `/study-card-check` judges (through the same judge) and fixes one card against it. `/study-flashcard`'s
 "Quality checks" are the same list, seen from the drafting side; `card-patterns.md` has the good and

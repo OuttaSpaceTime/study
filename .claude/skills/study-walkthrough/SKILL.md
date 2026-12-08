@@ -218,12 +218,12 @@ Offered, never forced. Recommended in Learning cadence and whenever Missed is no
 2. Draft the page. It is the reference artifact: it states the facts, compactly, and does not repeat the scenes' prose. A page extending an existing one adds H2 sections, keeps existing links and sets `updated` to today.
 3. **Frontmatter `explorables: [<artifact url>]`** (append to an existing list when this was a new explorable; unchanged when one was extended).
 4. Include `flashcard_ids` for related cards, `## Related Concepts`, `## References`, and `## Tradeoffs & Gotchas` when practitioner opinion is load-bearing (see Wiki Page Structure).
-5. Run `scripts/wiki-write <page>`, then offer "show in Omvida": the page now has an Explore button.
+5. Run `bin/wiki-write <page>`, then offer "show in Omvida": the page now has an Explore button.
 
-**Session log:** `scripts/log-append Walkthrough` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It writes the header and numbers the session.
+**Session log:** `bin/log-append Walkthrough` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It writes the header and numbers the session.
 
 ```bash
-scripts/log-append Walkthrough <<'EOF'
+bin/log-append Walkthrough <<'EOF'
 Topic: CSRF and SameSite cookies
 Mode: deepen-focused
 EOF

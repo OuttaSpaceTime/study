@@ -1,0 +1,10 @@
+#!/usr/bin/env -S uv run python3
+"""Wiki linter."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from studykit.wiki.lint import main
+
+main()

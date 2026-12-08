@@ -5,7 +5,7 @@
       "args": ["mcp"]
     },
     "srs": {
-      "command": "scripts/srs-mcp-server"
+      "command": "bin/srs-mcp-server"
     }
   }
 }

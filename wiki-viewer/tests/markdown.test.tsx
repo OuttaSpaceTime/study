@@ -182,7 +182,7 @@ describe("createWikilinkResolver", () => {
   });
 
   it("treats a path-qualified target without an exact match as broken", () => {
-    // Mirrors Obsidian and scripts/lint: the slug fallback applies to bare
+    // Mirrors Obsidian and bin/lint: the slug fallback applies to bare
     // names only — a wrong folder prefix is never silently corrected.
     const resolve = createWikilinkResolver([makePage("a/b")]);
     expect(resolve("zzz/b")).toBeNull();

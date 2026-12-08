@@ -12,7 +12,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["scripts"]
+packages = ["studykit"]
 
 [dependency-groups]
 dev = [
@@ -22,6 +22,11 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests/ mirrors studykit/ (tests/wiki, tests/quality...). importlib mode lets two
+# folders hold a test file of the same name; "tests" on the path keeps
+# `from conftest import FakeDeck` working from inside them.
+addopts = "--import-mode=importlib"
+pythonpath = ["tests"]
 
 [tool.ruff]
 target-version = "py311"

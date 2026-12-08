@@ -11,7 +11,7 @@ Applies to every skill in this repo.
 - **Small, verifiable steps.** One concept per message. Predict before revealing. Probe when possible. Loop on failure rather than moving on.
 - **Look back.** Every substantive skill session captures what was surprising and what heuristic generalizes — see the session log templates in each skill.
 - **Correct in place.** When the developer corrects something, edit the prior statement rather than appending a contradiction.
-- **Read silently, never cat.** Skills run `Read`, `Bash`, MCP calls, and `scripts/*` lookups *silently*. The chat shows only synthesized output — questions, verdicts, ratings, the next prompt — never raw file contents, command stdout, JSON dumps, or tool-result expanders. If a tool errors, surface a one-line summary, not the stderr blob. State intent in one short sentence per natural beat, not per call.
+- **Read silently, never cat.** Skills run `Read`, `Bash`, MCP calls, and `bin/*` lookups *silently*. The chat shows only synthesized output — questions, verdicts, ratings, the next prompt — never raw file contents, command stdout, JSON dumps, or tool-result expanders. If a tool errors, surface a one-line summary, not the stderr blob. State intent in one short sentence per natural beat, not per call.
 
 ## Available Skills
 
@@ -43,7 +43,7 @@ The wiki content lives in `wiki/`, organized by topic folders (e.g., `wiki/javas
 
 ### Page Format
 
-Every wiki page has YAML frontmatter. Required on **all pages**: `title`, `aliases`, `tags`, `created`, `updated`, `source_skill`, `flashcard_ids` (list, empty `[]` is fine). `scripts/wiki-write` auto-fills `flashcard_ids` when missing; the rest must be set by the calling skill. Frontmatter is a **closed schema**: `scripts/lint` reports any key outside the required set plus `lint_ignore` and `explorables` as a `forbidden-field` error. That covers the retired scheduling fields (`next_review`, `review_interval`, `last_deepened`) and every earlier retirement (`depth`, `probe_sections`, `last_probed`, `allow_orphan`) without a list to maintain. Optional: `lint_ignore` (list of lint **warning** labels to suppress for this page — see [Suppressing warnings per page](#suppressing-warnings-per-page)) and `explorables` (list of artifact URLs, see [Explorables](#explorables); lint requires `https://` URLs).
+Every wiki page has YAML frontmatter. Required on **all pages**: `title`, `aliases`, `tags`, `created`, `updated`, `source_skill`, `flashcard_ids` (list, empty `[]` is fine). `bin/wiki-write` auto-fills `flashcard_ids` when missing; the rest must be set by the calling skill. Frontmatter is a **closed schema**: `bin/lint` reports any key outside the required set plus `lint_ignore` and `explorables` as a `forbidden-field` error. That covers the retired scheduling fields (`next_review`, `review_interval`, `last_deepened`) and every earlier retirement (`depth`, `probe_sections`, `last_probed`, `allow_orphan`) without a list to maintain. Optional: `lint_ignore` (list of lint **warning** labels to suppress for this page — see [Suppressing warnings per page](#suppressing-warnings-per-page)) and `explorables` (list of artifact URLs, see [Explorables](#explorables); lint requires `https://` URLs).
 
 ### Linking Rules
 
@@ -70,19 +70,19 @@ Why not inside Omvida: Quickshell 0.3.2 crashes on loading Qt WebEngine (Chromiu
 
 ### Index
 
-`wiki/.wiki-index.json` tracks all pages with their titles, aliases, sections (H2 headings), tags, and flashcard IDs. Updated automatically by `scripts/wiki-write`.
+`wiki/.wiki-index.json` tracks all pages with their titles, aliases, sections (H2 headings), tags, and flashcard IDs. Updated automatically by `bin/wiki-write`.
 
 ### Search
 
-- **qmd**: local hybrid search over `wiki/` — BM25 keyword + vector semantic search (RRF-fused), with optional LLM re-ranking, entirely on-device (no cloud calls). Query via the `mcp__qmd__query` MCP tool with `searches: [{type: "lex", ...}, {type: "vec", ...}]`. **Default `rerank: false`** for skill lookups (existence/relatedness checks) — warm latency is ~20-30ms. Pass `rerank: true` only when ordering quality matters more than speed — it costs ~8s per call every time (LLM cross-encoding is per-query compute, not a one-time load, so it never gets faster once warm). CLI equivalents: `qmd query "<text>" -c wiki` (hybrid+rerank), `qmd search "<text>" -c wiki` (BM25 only), `qmd vsearch "<text>" -c wiki` (vector only). Project config is `.qmd/index.yml` (tracked in git); the SQLite index at `.qmd/index.sqlite` is gitignored and rebuilt from wiki content. Embeddings refresh automatically as part of `scripts/wiki-write` (`qmd update` + `qmd embed`).
+- **qmd**: local hybrid search over `wiki/` — BM25 keyword + vector semantic search (RRF-fused), with optional LLM re-ranking, entirely on-device (no cloud calls). Query via the `mcp__qmd__query` MCP tool with `searches: [{type: "lex", ...}, {type: "vec", ...}]`. **Default `rerank: false`** for skill lookups (existence/relatedness checks) — warm latency is ~20-30ms. Pass `rerank: true` only when ordering quality matters more than speed — it costs ~8s per call every time (LLM cross-encoding is per-query compute, not a one-time load, so it never gets faster once warm). CLI equivalents: `qmd query "<text>" -c wiki` (hybrid+rerank), `qmd search "<text>" -c wiki` (BM25 only), `qmd vsearch "<text>" -c wiki` (vector only). Project config is `.qmd/index.yml` (tracked in git); the SQLite index at `.qmd/index.sqlite` is gitignored and rebuilt from wiki content. Embeddings refresh automatically as part of `bin/wiki-write` (`qmd update` + `qmd embed`).
 
 ### Writing to Wiki
 
-All skills follow the shared protocol in `.claude/skills/references/wiki-write-protocol.md`. The flow: read index → extend/split check → draft → link resolution → write file → `scripts/wiki-write` (updates index, refreshes the qmd search index, runs lint) → session log.
+All skills follow the shared protocol in `.claude/skills/references/wiki-write-protocol.md`. The flow: read index → extend/split check → draft → link resolution → write file → `bin/wiki-write` (updates index, refreshes the qmd search index, runs lint) → session log.
 
 ### Linting
 
-`scripts/lint` checks: broken wikilinks, absolute path enforcement, frontmatter completeness, unknown/retired frontmatter fields, alias collisions, slug/filename consistency, and flashcard ID drift between frontmatter and index. Runs automatically after every wiki write. The rules the wiki-viewer mirrors are pinned by `tests/fixtures/wiki-rules.json`, run by both the Python and the viewer tests.
+`bin/lint` checks: broken wikilinks, absolute path enforcement, frontmatter completeness, unknown/retired frontmatter fields, alias collisions, slug/filename consistency, and flashcard ID drift between frontmatter and index. Runs automatically after every wiki write. The rules the wiki-viewer mirrors are pinned by `tests/fixtures/wiki-rules.json`, run by both the Python and the viewer tests.
 
 Results are split into **errors** (block clean status, exit 1) and **warnings** (informational, exit 0). There is no orphan check: a page nothing links to is still reached through its folder and its tags. Wikilink parsing ignores fenced code blocks, inline code, and image embeds (`![[...]]`), and strips `#heading` anchors and `|display` pipes before resolving targets.
 
@@ -102,7 +102,7 @@ Only **warnings** can be suppressed — errors always fire. The suppression is *
 
 Use it for warnings you've deliberately judged not to apply — e.g. a page carries `lint_ignore: [heading-case]` when a heading quotes a name that must keep its case. Dirtiness is detected via `git status`; outside a git repo (or if git is unavailable) nothing is considered dirty, so suppressions simply apply.
 
-Python code is linted with ruff: `uv run ruff check scripts/ tests/`. Config lives in `pyproject.toml`.
+Python code is linted with ruff: `uv run ruff check bin/ studykit/ tests/`. Config lives in `pyproject.toml`.
 
 ### Show in browser
 
@@ -147,7 +147,7 @@ The vault is the whole repo, but only `wiki/` is knowledge content. Hiding the r
 | Search, graph, quick-switcher, link autocomplete | `userIgnoreFilters` (core "Excluded files") | `.obsidian/app.json` |
 | File-explorer sidebar (full removal) | CSS snippet using `.nav-folder:has(...)` / `.nav-file:has(...)` rules | `.obsidian/snippets/hide-non-wiki.css` (enabled via `enabledCssSnippets` in `.obsidian/appearance.json`) |
 
-Both lists must stay **in sync**. Currently hidden: `scripts/`, `tests/`, `wiki-viewer/`, `explore/`, `CLAUDE.md`. Kept visible on purpose: `wiki/`, `logs/`, `AGENTS.md`, `todo.md`. Dotfolders (`.claude/`, `.git/`, `.venv/`, `.pytest_cache/`) are auto-ignored by Obsidian; non-markdown (`pyproject.toml`, `uv.lock`) is hidden by `showUnsupportedFiles: false`. The graph view is separately scoped to `path:wiki/ -path:wiki/indexes` via `.obsidian/graph.json`.
+Both lists must stay **in sync**. Currently hidden: `bin/`, `studykit/`, `tests/`, `wiki-viewer/`, `explore/`, `CLAUDE.md`. Kept visible on purpose: `wiki/`, `logs/`, `AGENTS.md`, `todo.md`. Dotfolders (`.claude/`, `.git/`, `.venv/`, `.pytest_cache/`) are auto-ignored by Obsidian; non-markdown (`pyproject.toml`, `uv.lock`) is hidden by `showUnsupportedFiles: false`. The graph view is separately scoped to `path:wiki/ -path:wiki/indexes` via `.obsidian/graph.json`.
 
 To change what's hidden: edit the list in **both** `app.json` (`userIgnoreFilters`) and `hide-non-wiki.css`, then reload Obsidian (`Ctrl+R`). For a folder, add `.nav-folder:has(> .nav-folder-title[data-path="<name>"])`; for a file, `.nav-file:has(> .nav-file-title[data-path="<name>.md"])`.
 
@@ -168,7 +168,7 @@ When the developer asks a substantive knowledge question — any "what is X / ho
    - Call `mcp__srs__search_cards` with the same query.
    - Optionally glance at `wiki/.wiki-index.json` sections/aliases if phrasing is unlikely to embed well.
    - **Always verify the memory answer against the web** via `WebSearch` (and `WebFetch` on the most authoritative result — official docs, source code, RFC, upstream repo — when the question has a specific factual claim to check). This runs regardless of whether wiki/cards hit, so memory answers are never trusted on their own.
-   - Append a `## Query N (HH:MM)` entry to today's log with `scripts/log-append --query`, the fields on stdin through a quoted heredoc (`<<'EOF'`) as `Name: value` lines: **Question**, **Wiki hits** (wikilinks or `none`), **Card hits** (ids + one-line fronts or `none`), **Web check** (one-line verdict: `confirms` | `contradicts: <what>` | `refines: <what>` | `inconclusive`, plus the authoritative URL used), **Source** (`wiki` | `cards` | `research` | `mixed` | `memory`), **Answer** (one-line summary of what you told the developer).
+   - Append a `## Query N (HH:MM)` entry to today's log with `bin/log-append --query`, the fields on stdin through a quoted heredoc (`<<'EOF'`) as `Name: value` lines: **Question**, **Wiki hits** (wikilinks or `none`), **Card hits** (ids + one-line fronts or `none`), **Web check** (one-line verdict: `confirms` | `contradicts: <what>` | `refines: <what>` | `inconclusive`, plus the authoritative URL used), **Source** (`wiki` | `cards` | `research` | `mixed` | `memory`), **Answer** (one-line summary of what you told the developer).
    - Report back the wiki/card hits **and the web-check verdict** so the main thread can reconcile.
 
    The main thread must not `Read` or `Write` the log file itself, and must not call `mcp__qmd__query` / `search_cards` directly. Same rule for the wiki-write follow-up when the developer accepts a `/study-walkthrough --write` offer: spawn it in the background.
@@ -189,7 +189,9 @@ Scope: this applies to knowledge/explanation questions. It does *not* apply to o
 
 Daily append-only logs live at **`logs/MM/YYYY-MM-DD.md`** — the parent folder is the zero-padded month (`logs/04/2026-04-30.md`, `logs/05/2026-05-30.md`). Each session records: skill used, topic, cards reviewed/created, accuracy, lapses, wiki updates, duration.
 
-**One writer.** `scripts/session_log.py` owns the path, the `# <YYYY-MM-DD>` day header, the numbering and the entry shape; skills use its CLI, `scripts/log-append <Kind>` (or `--query`), and Omvida imports it. Fields go on stdin through a quoted heredoc, one `Name: value` line each (`scripts/log-append Change <<'EOF'` then `Files: ...`, `Change: ...`, `Why: ...`, `EOF`). Never write a log by hand: a second writer would drift on numbering and shape.
+**Links in a log are bare wikilinks to pages that exist.** Never backticked (Obsidian then shows no link), and a lapse, a card title or a topic without a page stays plain text: a link to no page puts a phantom node in the graph and a broken link in lint. Check the wiki index before writing a `[[link]]`.
+
+**One writer.** `studykit/session_log.py` owns the path, the `# <YYYY-MM-DD>` day header, the numbering and the entry shape; skills use its CLI, `bin/log-append <Kind>` (or `--query`), and Omvida imports it. Fields go on stdin through a quoted heredoc, one `Name: value` line each (`bin/log-append Change <<'EOF'` then `Files: ...`, `Change: ...`, `Why: ...`, `EOF`). Never write a log by hand: a second writer would drift on numbering and shape.
 
 **Path convention (writing & reading):**
 - **Today's log:** `logs/<MM>/<YYYY-MM-DD>.md`, where `<MM>` is the current month zero-padded. Create the month folder if missing.
@@ -204,11 +206,11 @@ Daily append-only logs live at **`logs/MM/YYYY-MM-DD.md`** — the parent folder
 - `## Session N — End (HH:MM)`
 - `## Query N (HH:MM)` → Question / Wiki hits / Card hits / Web check / Source / Answer
 
-**Always log repo changes.** Any change you make to this repo — skills, scripts, wiki, todo, config, AGENTS.md itself — must be recorded in today's `logs/<MM>/<YYYY-MM-DD>.md` as a `## Session N — Change (HH:MM)` entry with **Files:**, **Change:**, and **Why:** fields, via `scripts/log-append Change` as above. Do this even outside a kickoff/end ritual.
+**Always log repo changes.** Any change you make to this repo — skills, scripts, wiki, todo, config, AGENTS.md itself — must be recorded in today's `logs/<MM>/<YYYY-MM-DD>.md` as a `## Session N — Change (HH:MM)` entry with **Files:**, **Change:**, and **Why:** fields, via `bin/log-append Change` as above. Do this even outside a kickoff/end ritual.
 
 ## Anki Sync
 
-`scripts/anki-sync` (module `scripts/ankisync/`) mirrors agentic-spaced-repetition's cards to AnkiWeb so they can be reviewed on the phone. It is **stateless**: no sync bookkeeping exists anywhere — every run derives its plan from the current state of both sides.
+`bin/anki-sync` (module `studykit/ankisync/`) mirrors agentic-spaced-repetition's cards to AnkiWeb so they can be reviewed on the phone. It is **stateless**: no sync bookkeeping exists anywhere — every run derives its plan from the current state of both sides.
 
 - **Identity:** the Anki note `guid` is set to the master card's CUID. A note with a CUID-shaped guid but no master card is **imported**, because that is what a card created on another machine looks like; non-CUID guids are reported as unknown and never touched or imported.
 - **Note types:** a plain card is `Basic`; a `predict` or `fill` code card is `Study Cloze`; a `compose` one is `Study Code`. Both of ours are made on the first card that needs one, and have a third field no template shows, the code card's exercise as JSON, since front and back are all another machine would otherwise get of a card. A note never changes type (a full upload would be forced), so a card keeps its kind.
@@ -235,7 +237,7 @@ Daily append-only logs live at **`logs/MM/YYYY-MM-DD.md`** — the parent folder
 
 **Code cards are answered by running them**, after Execute Program: `predict`, `fill` and `compose`, in a sandbox, compared by value. Wrong tries cost nothing, a pass is Good and giving up is Again, with no rating asked for. `.claude/skills/references/code-cards.md` is how to choose, write and check one, and every skill that writes cards points there. `check_code_card` dry-runs a draft and shows real values; `create_code_card` and `update_code_card` refuse a card whose solution fails, that passes with its blanks `nil`, or whose runs differ; `run_code_card` and `reveal_code_card` check answers in a `/study` chat. Omvida runs them as you type. On Anki they are ordinary cards, rated by hand. **Clozes exist only on code cards:** agentic-spaced-repetition and the gate refuse `{{c1::...}}` on any other card, on every write and import, as a plain cloze tests recognition rather than retrieval. On a code card every deletion is `c1`, as one note is one schedule ("Note types" above). A card keeps its kind for life.
 
-**Card quality is gated at write time too.** A PreToolUse hook (`.claude/settings.json`, `scripts/card-quality-gate`) judges every `create_card`, `update_card`, `create_code_card` and `update_code_card` in this repo with `claude -p` (Opus at high effort, on the subscription) against `.claude/skills/references/card-quality.md`. The judge counts first, what the front asks and each claim of the back, and the counts decide: more than one thing asked (`not_atomic`), or any claim the front did not ask for (`extra_info`), fails. Then a factually wrong back, a vague one, an ambiguous front and the rest. A flawed card is refused with its flaws and counts; revise it (split rather than drop an idea) and write again. `scripts/card-quality-gate --judge <id>` gives the same verdict on a stored card (`/study-card-check` uses it). `tests/card-quality/` holds the labelled benchmark the judge is held to (`scripts/card-quality-eval`). `.claude/skills/references/card-patterns.md` has the good and bad patterns to draft from. `scripts/card-check-sweep` runs `/study-card-check` over every card that fails: the deck is its state, so running it again resumes it, and it waits out usage limits. `--one-session` does the plain cards in one shared session, about ten times cheaper per card (2 cents against 26) and what a bulk run should use. Verdicts are kept in `~/.cache/study-card-quality/`, keyed on the card's text and the rubric, so re-judging an unchanged card is free. `scripts/card-links-sync` keeps wiki pages' `flashcard_ids` true after a split. About 5-8s per card written. It replaced the Omvida grader's per-review card check (2026-10-31), so a flaw is stopped before it reaches a review. Updates that touch neither front nor back are not judged; a judge that cannot run refuses the write.
+**Card quality is gated at write time too.** A PreToolUse hook (`.claude/settings.json`, `bin/card-quality-gate`) judges every `create_card`, `update_card`, `create_code_card` and `update_code_card` in this repo with `claude -p` (Opus at high effort, on the subscription) against `.claude/skills/references/card-quality.md`. The judge counts first, what the front asks and each claim of the back, and the counts decide: more than one thing asked (`not_atomic`), or any claim the front did not ask for (`extra_info`), fails. Then a factually wrong back, a vague one, an ambiguous front and the rest. A flawed card is refused with its flaws and counts; revise it (split rather than drop an idea) and write again. `bin/card-quality-gate --judge <id>` gives the same verdict on a stored card (`/study-card-check` uses it). `tests/quality/` holds the labelled benchmark the judge is held to (`bin/card-quality-eval`). `.claude/skills/references/card-patterns.md` has the good and bad patterns to draft from. `bin/card-check-sweep` runs `/study-card-check` over every card that fails: the deck is its state, so running it again resumes it, and it waits out usage limits. `--one-session` does the plain cards in one shared session, about ten times cheaper per card (2 cents against 26) and what a bulk run should use. Verdicts are kept in `~/.cache/study-card-quality/`, keyed on the card's text and the rubric, so re-judging an unchanged card is free. `bin/card-links-sync` keeps wiki pages' `flashcard_ids` true after a split. About 5-8s per card written. It replaced the Omvida grader's per-review card check (2026-10-31), so a flaw is stopped before it reaches a review. Updates that touch neither front nor back are not judged; a judge that cannot run refuses the write.
 
 ## Machine-local configuration
 
@@ -249,29 +251,29 @@ Changing that one line is the whole setup step on a new machine. `$HOME/...` and
 
 | Reader | Resolves |
 |---|---|
-| `scripts/srs-mcp-server` (POSIX sh) | the `.mcp.json` command — execs `npx tsx $SRS_DIR/src/mcp/server.ts` with `DATABASE_URL` set. Writes only to stderr, since stdout is the MCP stdio stream |
-| `scripts/config.py` | `srs_dir()` / `master_db()`, which `scripts/deck/client.py` turns into the app server's `DATABASE_URL` (it needs `npm install` there, for `node_modules/.bin/tsx`) |
+| `bin/srs-mcp-server` (POSIX sh) | the `.mcp.json` command — execs `npx tsx $SRS_DIR/src/mcp/server.ts` with `DATABASE_URL` set. Writes only to stderr, since stdout is the MCP stdio stream |
+| `studykit/config.py` | `srs_dir()` / `master_db()`, which `studykit/deck/client.py` turns into the app server's `DATABASE_URL` (it needs `npm install` there, for `node_modules/.bin/tsx`) |
 | `wiki-viewer/lib/flashcard-path.ts` | `REPO_ROOT` (walks up to `AGENTS.md`), `srsDir()`, `masterDbPath()`, which feed `lib/deck-client.ts` |
 
 Environment variables take precedence over the file: `SRS_DIR` (`FLASHCARD_MCP_DIR`, its name before the rename, is read as a fallback by all three readers, so a machine whose `.env.local` predates the rename keeps working after a pull), `FLASHCARD_MASTER_DB` / `FLASHCARD_DB` (point at the SQLite file directly), `WIKI_ROOT`.
 
-**Never hardcode an absolute home path** in `.mcp.json`, `scripts/`, or `wiki-viewer/lib/` — it breaks the other machine on the next pull, which has already happened twice. `tests/test_config.py::test_no_machine_specific_path_is_committed` fails on any `/home/<user>/…agentic-spaced-repetition` literal in those files. When the config is absent, every entry point exits with a message naming `.env.local` instead of silently reading a nonexistent path. The same holds for the deck file itself: the deck clients refuse a `master.db` that does not exist rather than letting the server create an empty one.
+**Never hardcode an absolute home path** in `.mcp.json`, `bin/`, `studykit/`, or `wiki-viewer/lib/` — it breaks the other machine on the next pull, which has already happened twice. `tests/test_config.py::test_no_machine_specific_path_is_committed` fails on any `/home/<user>/…agentic-spaced-repetition` literal in those files. When the config is absent, every entry point exits with a message naming `.env.local` instead of silently reading a nonexistent path. The same holds for the deck file itself: the deck clients refuse a `master.db` that does not exist rather than letting the server create an empty one.
 
 ## Deck access
 
 agentic-spaced-repetition owns master.db: every rule about a card (content rules, tombstones, pressure, calibration) lives in its core, behind its **deck SDK** (`src/sdk/`). Nothing else opens the file or runs SQL on it:
 
 - Claude Code: the MCP tools (below).
-- Omvida, `scripts/deck/client.py` (anki-sync, card-quality gate and sweep, `card-links-sync`) and `wiki-viewer/lib/deck-client.ts`: the **app server**, JSON lines over stdio (`{id, method, params}` in, `{id, result|error}` out, `{"ready": true}` first). One client per run: a spawn costs about a second. Its CLAUDE.md has the method table.
+- Omvida, `studykit/deck/client.py` (anki-sync, card-quality gate and sweep, `card-links-sync`) and `wiki-viewer/lib/deck-client.ts`: the **app server**, JSON lines over stdio (`{id, method, params}` in, `{id, result|error}` out, `{"ready": true}` first). One client per run: a spawn costs about a second. Its CLAUDE.md has the method table.
 - Its CLI is admin only: `overview`, `easy-days`, `db:dump`, `db:restore`.
 
-Session logs have one writer, `scripts/session_log.py` ([Session Logs](#session-logs)). Wiki rules that exist in Python and TypeScript: Python owns them, the viewer mirrors them, and `tests/fixtures/wiki-rules.json` is run by both test suites.
+Session logs have one writer, `studykit/session_log.py` ([Session Logs](#session-logs)). Wiki rules that exist in Python and TypeScript: Python owns them, the viewer mirrors them, and `tests/fixtures/wiki-rules.json` is run by both test suites.
 
 ## MCP Server
 
-The `srs` MCP server (so its tools are `mcp__srs__*`) must be running. It starts automatically via `.mcp.json`, whose `command` is the repo-relative `scripts/srs-mcp-server` launcher (project-scoped stdio servers spawn with the project root as cwd), which reads `SRS_DIR` as above.
+The `srs` MCP server (so its tools are `mcp__srs__*`) must be running. It starts automatically via `.mcp.json`, whose `command` is the repo-relative `bin/srs-mcp-server` launcher (project-scoped stdio servers spawn with the project root as cwd), which reads `SRS_DIR` as above.
 
-If tools aren't available: check `.env.local` points at a real checkout, and that it has dependencies installed (`npm install` in that directory). Running `scripts/srs-mcp-server </dev/null` surfaces the path error directly.
+If tools aren't available: check `.env.local` points at a real checkout, and that it has dependencies installed (`npm install` in that directory). Running `bin/srs-mcp-server </dev/null` surfaces the path error directly.
 
 **Calibration and leeches live in the MCP too.** `check_calibration` returns true retention over a trailing 30 days plus a verdict (`over-difficult` / `calibrated` / `under-difficult` / `low-signal`, with a `marginal` flag near a band edge), and drives `/study`'s difficulty levers — never the rating rubric. Leeches are not surveyed up front: `get_next_card` stamps a served card past the lapse limit (`src/core/leeches.ts`) and the next `get_next_card` **throws** until that card is rewritten (`update_card`, which also resets `lapses`), split, deleted, or explicitly kept via `resolve_leech(id, "defer")` — which stops blocking until the card lapses again. Suspend is deliberately not offered: it hides the card instead of fixing it.
 
@@ -286,29 +288,31 @@ uv run pytest           # run tests
 uv run pytest tests/ -v # verbose
 ```
 
-## Scripts
+## Commands and code
 
-All scripts in `scripts/` are Python 3. They can be invoked either way:
+Two folders, one rule: **`bin/` is what gets run, `studykit/` is how.** Every command a skill, a hook, `.mcp.json` or another app runs is in `bin/`, and is a few lines that import `studykit` and call its `main`; the code, and its tests, live in the package. Outside this repo, Omvida runs `bin/` commands and imports exactly two things, `studykit.wiki` (the link and frontmatter rules) and `studykit.session_log.append_session`; agentic-spaced-repetition and the wiki-viewer reach nothing here. So anything inside `studykit/` can move or be renamed freely, as long as those stay; a command is renamed in `bin/` and in every skill that names it (`git grep bin/<name>`).
 
 ```bash
-scripts/wiki-write wiki/security/hsts.md   # direct (shebang)
-python3 scripts/wiki-write wiki/security/hsts.md  # explicit
+bin/wiki-write wiki/security/hsts.md          # direct (shebang)
+python3 bin/wiki-write wiki/security/hsts.md  # explicit
 ```
 
-Available scripts:
-- `scripts/wiki-write <page> | --all [--wiki-dir DIR]` — Update index, refresh qmd search index, run lint. `--all` rebuilds `.wiki-index.json` from every page instead: drops fields the current schema no longer writes, prunes entries for deleted pages, and carries each page's `updated` stamp over (a derive, not a write). Use after any index schema change
-- `scripts/lint` — Check broken wikilinks, frontmatter, alias collisions (package `scripts/wiki/lint/`)
-- `scripts/log-append <Kind> | --query` — The one session-log writer, fields on stdin (see [Session Logs](#session-logs)); logic in `scripts/session_log.py`
-- `scripts/anki-sync <login|sync|status>` — Sync flashcards to AnkiWeb (see [Anki Sync](#anki-sync)). `sync --dry-run` previews, `--local` skips AnkiWeb
-- `scripts/card-quality-gate` — The PreToolUse hook on every card write, and `--judge <card id>`; the logic is `scripts/card_quality.py`
-- `scripts/card-check-sweep` — Judge the deck and fix what fails, resumably (`--dry-run`, `--one-session`, `--retry`); see its docstring
-- `scripts/card-quality-eval` — Hold the judge to its benchmark in `tests/card-quality/`, on real calls; after any change to the rubric, prompt or model
-- `scripts/card-links-sync` — Keep pages' `flashcard_ids` true after a split, and rebuild the index if a page changed (`--check`, `--prune`)
-- `scripts/srs-mcp-server` — stdio launcher used by `.mcp.json`; not run by hand except to debug a path problem (see [Machine-local configuration](#machine-local-configuration))
+A command started with any python re-execs into the repo's `.venv` (`studykit/__init__.py`), so it works from any directory.
 
-Search is not a `scripts/` entry point — it's the `qmd` CLI / `mcp__qmd__query` MCP tool, see [Search](#search).
+Commands:
+- `bin/wiki-write <page> | --all [--wiki-dir DIR]` — Update index, refresh qmd search index, run lint. `--all` rebuilds `.wiki-index.json` from every page instead: drops fields the current schema no longer writes, prunes entries for deleted pages, and carries each page's `updated` stamp over (a derive, not a write). Use after any index schema change
+- `bin/lint` — Check broken wikilinks, frontmatter, alias collisions (package `studykit/wiki/lint/`)
+- `bin/log-append <Kind> | --query` — The one session-log writer, fields on stdin (see [Session Logs](#session-logs)); logic in `studykit/session_log.py`
+- `bin/anki-sync <login|sync|status>` — Sync flashcards to AnkiWeb (see [Anki Sync](#anki-sync)). `sync --dry-run` previews, `--local` skips AnkiWeb
+- `bin/card-quality-gate` — The PreToolUse hook on every card write, and `--judge <card id>`; the logic is `studykit/quality/judge.py`
+- `bin/card-check-sweep` — Judge the deck and fix what fails, resumably (`--dry-run`, `--one-session`, `--retry`); see `studykit/quality/sweep.py`
+- `bin/card-quality-eval` — Hold the judge to its benchmark in `tests/quality/`, on real calls; after any change to the rubric, prompt or model
+- `bin/card-links-sync` — Keep pages' `flashcard_ids` true after a split, and rebuild the index if a page changed (`--check`, `--prune`)
+- `bin/srs-mcp-server` — stdio launcher used by `.mcp.json`; not run by hand except to debug a path problem (see [Machine-local configuration](#machine-local-configuration))
 
-Python modules live in `scripts/wiki/` (wiki), `scripts/ankisync/` (Anki), `scripts/deck/` (the deck client) and `scripts/session_log.py`. The top-level scripts are thin entry points.
+Search is not a `bin/` command — it's the `qmd` CLI / `mcp__qmd__query` MCP tool, see [Search](#search).
+
+The package, by what it is about: `studykit/wiki/` (pages, links, index, lint, `card_links`), `studykit/ankisync/` (Anki), `studykit/deck/` (the deck client), `studykit/quality/` (`judge`, `sweep`, `eval`), `studykit/session_log.py`, and `studykit/config.py`, the one place that resolves the repo root and the machine-local paths (code takes `REPO_ROOT` from it rather than from its own `__file__`, so a module can move without its paths breaking). `tests/` mirrors the package (`tests/wiki/`, `tests/quality/`...), with `conftest.py` and `fixtures/` at its root. Replaced 2026-12-08: a `scripts/` folder holding commands, packages and loose modules side by side, whose paths Omvida and the skills reached into.
 
 ## Dependencies
 

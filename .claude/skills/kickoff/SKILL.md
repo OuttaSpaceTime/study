@@ -146,10 +146,10 @@ This creates a hard boundary (no drift into sidetracks) and names the pause as a
 
 ### Phase 5: Session Log
 
-Append with `scripts/log-append Kickoff` (add `--suffix Refocus` for a refocus) with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It finds today's log, creates the day header and numbers the session; the templates below show the header and fields it writes, not markdown to write by hand.
+Append with `bin/log-append Kickoff` (add `--suffix Refocus` for a refocus) with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It finds today's log, creates the day header and numbers the session; the templates below show the header and fields it writes, not markdown to write by hand.
 
 ```bash
-scripts/log-append Kickoff <<'EOF'
+bin/log-append Kickoff <<'EOF'
 Today's tasks: ...
 Pauses: ...
 EOF

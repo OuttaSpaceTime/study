@@ -1,4 +1,4 @@
-"""Tests for scripts.config — the per-machine agentic-spaced-repetition location.
+"""Tests for studykit.config — the per-machine agentic-spaced-repetition location.
 
 The path differs per machine and must never be committed, so it is resolved
 from SRS_DIR in the environment or in a gitignored .env.local.
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import config
+from studykit import config
 
 
 @pytest.fixture(autouse=True)
@@ -97,9 +97,9 @@ HARDCODED_HOME = re.compile(r"/home/[a-z]+/[\w./-]*(?:agentic-spaced-repetition|
 
 GUARDED_FILES = [
     ".mcp.json",
-    "scripts/ankisync/master.py",
-    "scripts/deck/client.py",
-    "scripts/srs-mcp-server",
+    "studykit/ankisync/master.py",
+    "studykit/deck/client.py",
+    "bin/srs-mcp-server",
     "wiki-viewer/lib/flashcards.ts",
     "wiki-viewer/lib/calibration.ts",
     "wiki-viewer/lib/flashcard-path.ts",
@@ -117,7 +117,7 @@ def test_no_machine_specific_path_is_committed(relpath):
 
 def test_deck_client_resolves_db_through_config(monkeypatch, tmp_path):
     """The deck server gets its database from config.master_db(), nowhere else."""
-    from scripts.deck import client
+    from studykit.deck import client
 
     started = {}
 
@@ -145,7 +145,7 @@ def test_deck_client_resolves_db_through_config(monkeypatch, tmp_path):
 
 
 def test_deck_client_names_env_local_when_the_dir_is_unset(monkeypatch, tmp_path):
-    from scripts.deck import client
+    from studykit.deck import client
 
     monkeypatch.delenv("SRS_DIR", raising=False)
     monkeypatch.setattr(config, "ENV_FILE", tmp_path / "none")

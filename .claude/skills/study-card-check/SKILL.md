@@ -11,12 +11,12 @@ This runs **headless and unattended** (`claude -p`): nobody reads the conversati
 a question. Decide, act, and report what you counted and did: the app lays it out in a slot beneath the card,
 where the developer can read it, dismiss it or discuss it.
 
-The card-quality gate (`scripts/card-quality-gate`) judges every `create_card`, `update_card`,
+The card-quality gate (`bin/card-quality-gate`) judges every `create_card`, `update_card`,
 `create_code_card` and `update_code_card` here too, so a fix that is itself flawed is refused with the reason.
 
 ## Rules
 
-- **The verdict is the gate's, not yours.** Run `scripts/card-quality-gate --judge <card id>`: the same judge
+- **The verdict is the gate's, not yours.** Run `bin/card-quality-gate --judge <card id>`: the same judge
   that holds every write, so the check and the gate cannot disagree. It prints `passes`, `asked` (each thing the
   card asks), `claims` (each thing its back says, `answer`, `step` or `extra`), `issues` and `parts` (the fronts of
   cards already made from this one). A card that passes
@@ -47,9 +47,9 @@ The card-quality gate (`scripts/card-quality-gate`) judges every `create_card`, 
 ## Steps
 
 1. `get_card` with the id given. Missing: say so and stop.
-2. `scripts/card-quality-gate --judge <id>`.
+2. `bin/card-quality-gate --judge <id>`.
 3. Passes: change nothing.
-4. Fails: read the references, fix it as above. After any split or moved extra, `scripts/card-links-sync`, so wiki
+4. Fails: read the references, fix it as above. After any split or moved extra, `bin/card-links-sync`, so wiki
    pages that listed this card list its parts.
 5. The report:
    - `outcome`: `no_change` (it passes), `fixed` (the card was rewritten, an extra perhaps moved out),

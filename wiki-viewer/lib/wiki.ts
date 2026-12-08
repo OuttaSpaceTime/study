@@ -52,7 +52,7 @@ function asStringArray(value: unknown): string[] {
 function stripCode(markdown: string): string {
   return markdown
     .replace(/```[\s\S]*?```/g, "")
-    // Same inline-code rule as scripts/wiki/links.py, double backticks included.
+    // Same inline-code rule as studykit/wiki/links.py, double backticks included.
     .replace(/``[^`\n]+``|`[^`\n]+`/g, "");
 }
 

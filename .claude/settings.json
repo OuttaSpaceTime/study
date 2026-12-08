@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/card-quality-gate",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/card-quality-gate",
             "timeout": 150
           }
         ]
@@ -29,9 +29,9 @@
     "allow": [
       "Bash(uv run pytest:*)",
       "Bash(uv run ruff check:*)",
-      "Bash(scripts/lint:*)",
-      "Bash(scripts/wiki-write:*)",
-      "Bash(scripts/anki-sync:*)",
+      "Bash(bin/lint:*)",
+      "Bash(bin/wiki-write:*)",
+      "Bash(bin/anki-sync:*)",
       "Bash(curl -sf http://localhost:4777/*)",
       "Bash(xdg-open http://localhost:4777/*)",
       "Bash(cd wiki-viewer && setsid -f npm run dev*)",

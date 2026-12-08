@@ -95,9 +95,9 @@ This skill requires the `srs` MCP server running from `~/Code/agentic-spaced-rep
 
 ### Phase 1: Pressure Check & Status (1 message)
 
-**Three calls, nothing else.** Run `scripts/anki-sync sync` first, then `mcp__srs__check_pressure` and `mcp__srs__check_calibration`. No `get_stats` call, no log reads, no index reads, no extra Bash calls.
+**Three calls, nothing else.** Run `bin/anki-sync sync` first, then `mcp__srs__check_pressure` and `mcp__srs__check_calibration`. No `get_stats` call, no log reads, no index reads, no extra Bash calls.
 
-`scripts/anki-sync sync` runs **before** the pressure check so reviews done on the phone (via AnkiWeb) land in master.db before due counts are computed. It runs silently; mention it only when it pulled or pushed something (one line, e.g. `Anki sync: pulled 6 phone reviews.`) or when it failed — a failure (offline, not logged in) is a one-line note and the session continues; sync never blocks studying.
+`bin/anki-sync sync` runs **before** the pressure check so reviews done on the phone (via AnkiWeb) land in master.db before due counts are computed. It runs silently; mention it only when it pulled or pushed something (one line, e.g. `Anki sync: pulled 6 phone reviews.`) or when it failed — a failure (offline, not logged in) is a one-line note and the session continues; sync never blocks studying.
 
 `mcp__srs__check_pressure` is the **single source of truth** for due counts and the pressure verdict. Do **not** call `mcp__srs__get_due_cards` for pressure counts — it caps at 30 and underreports. See `references/srs-pressure-check.md` for the full contract.
 
@@ -181,7 +181,7 @@ The four ways out, and what each does:
 | Action | Call | Effect |
 |---|---|---|
 | **Rewrite** (default) | `update_card` (a code card: `update_code_card`) | clears the flag and resets `lapses` to 0 — the failure history belonged to the old wording |
-| **Split** | `create_card` (a code card: `create_code_card`) with `inheritFrom`, then `delete_card`, then `scripts/card-links-sync` so wiki pages list the parts | new cards keep the schedule but not the flag or the lapse count |
+| **Split** | `create_card` (a code card: `create_code_card`) with `inheritFrom`, then `delete_card`, then `bin/card-links-sync` so wiki pages list the parts | new cards keep the schedule but not the flag or the lapse count |
 | **Drop** | `delete_card` | card is gone |
 | **Keep as-is** | `resolve_leech(cardId, "defer")` | stops blocking until the card lapses *again* |
 
@@ -231,7 +231,7 @@ Then loop:
    - **Socratic-mode mechanisms — off unless the developer opened the mode.** The *missing-half follow-up* (confirm the half they got, then ask for the other half as a fresh question, moving the goalposts to a case that isolates it) and the *generation prompt* ("can you give me a scenario where this applies?") are real teaching tools, but both cost a round trip per card. They belong to Socratic mode, at the rate the calibration verdict sets. Never fire either one to close out a default-mode card.
    - **Do not state the rating yet.** The rating line is emitted *once*, after `submit_review` returns (step 6), so it can carry the next interval. Decide the rating here, on the unaided answer, but do not print a bare "Rated: …" line in this step — printing it here and again in step 6 double-states it.
    - **Flashcard quality check:** Evaluate the card itself — not just the answer. Flag genuinely weak cards:
-     - Against `.claude/skills/references/card-quality.md`, the deck's one list. Count what the front asks and what the back says as it does: more than one thing asked, or a claim the front did not ask for, is a flaw. So are its other issues: wrong, vague, ambiguous, opinion bait, yes/no, mismatched, outdated. `scripts/card-quality-gate --judge <card id>` gives the gate's verdict when in doubt.
+     - Against `.claude/skills/references/card-quality.md`, the deck's one list. Count what the front asks and what the back says as it does: more than one thing asked, or a claim the front did not ask for, is a flaw. So are its other issues: wrong, vague, ambiguous, opinion bait, yes/no, mismatched, outdated. `bin/card-quality-gate --judge <card id>` gives the gate's verdict when in doubt.
      - Do NOT flag cards that are intentionally minimal: simple recall cards with precise, correct backs are fine.
      - **When a quality issue is detected: stop advancing.** Explicitly describe the problem and ask the developer to fix it before continuing. Example: "This card's front is ambiguous — it could mean X or Y. Want to edit it to be more specific, or split it?" Wait for the developer to edit, split, or explicitly say "skip" before moving on.
    - One-liner reminder: *(explore · harder/easier · edit · split · delete · show in browser)*
@@ -263,10 +263,10 @@ A session that reviewed nothing is discarded automatically the next time `start_
 
 ### Phase 4: Session Log & Wiki Exploration
 
-**Write session log** — `scripts/log-append Study` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It creates the day's file and header and numbers the session.
+**Write session log** — `bin/log-append Study` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It creates the day's file and header and numbers the session.
 
 ```bash
-scripts/log-append Study <<'EOF'
+bin/log-append Study <<'EOF'
 Cards reviewed: 12 (+3 intra-day repeats)
 Accuracy: 83%
 EOF
@@ -293,7 +293,7 @@ Omit the **Wiki explored** line if the developer opened nothing.
 
 **Lapse names are plain text, never wikilinks.** Write the card's topic name directly (e.g., "event sourcing"), not `[[architecture/event-sourcing]]`. Lapses refer to flashcard topics, which may not have wiki pages — linking them creates broken wikilinks.
 
-**Push reviews to AnkiWeb.** After the session log, run `scripts/anki-sync sync` silently to push this session's reviews and any card changes. One-line confirm only if it moved something (e.g. `Anki sync: pushed 12 reviews.`); on failure, a one-line note — never re-run automatically or block the wrap-up.
+**Push reviews to AnkiWeb.** After the session log, run `bin/anki-sync sync` silently to push this session's reviews and any card changes. One-line confirm only if it moved something (e.g. `Anki sync: pushed 12 reviews.`); on failure, a one-line note — never re-run automatically or block the wrap-up.
 
 **Wiki explored entries use bare wikilinks, never backticked.** Write `[[architecture/event-sourcing]]` not `` `[[architecture/event-sourcing]]` ``. Backticks prevent Obsidian from rendering clickable links.
 

@@ -5,7 +5,8 @@
   "showUnsupportedFiles": false,
   "alwaysUpdateLinks": true,
   "userIgnoreFilters": [
-    "scripts/",
+    "bin/",
+    "studykit/",
     "tests/",
     "wiki-viewer/",
     "explore/",

@@ -1,5 +1,5 @@
 {
-  "_about": "Wiki parsing rules implemented twice: Python (scripts/wiki/links.py, frontmatter.py) and the wiki-viewer (lib/wiki.ts, lib/markdown.ts). tests/test_wiki_rules_fixture.py and wiki-viewer/tests/wiki-rules-fixture.test.ts run these same cases, so the two readers cannot drift apart unnoticed. Omvida's backend imports the Python side (and has its own copy of heading_slug in render.py slugify_heading, which this fixture also describes).",
+  "_about": "Wiki parsing rules implemented twice: Python (studykit/wiki/links.py, frontmatter.py) and the wiki-viewer (lib/wiki.ts, lib/markdown.ts). tests/wiki/test_rules_fixture.py and wiki-viewer/tests/wiki-rules-fixture.test.ts run these same cases, so the two readers cannot drift apart unnoticed. Omvida's backend imports the Python side (and has its own copy of heading_slug in render.py slugify_heading, which this fixture also describes).",
   "link_targets": [
     {
       "name": "plain",
@@ -234,7 +234,7 @@
     }
   ],
   "slugify": {
-    "_about": "Page filename slug (python scripts/wiki/frontmatter.py slugify; lint requires filename == slugify(title)). The viewer does not slugify, it reads the filename. NOT the same rule as heading_slug: each non-alphanumeric character becomes a hyphen here, while heading anchors drop punctuation.",
+    "_about": "Page filename slug (python studykit/wiki/frontmatter.py slugify; lint requires filename == slugify(title)). The viewer does not slugify, it reads the filename. NOT the same rule as heading_slug: each non-alphanumeric character becomes a hyphen here, while heading anchors drop punctuation.",
     "cases": [
       {
         "name": "lowercase and hyphens",

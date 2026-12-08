@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.deck.client import CardRecord, ReviewRecord
+from studykit.deck.client import CardRecord, ReviewRecord
 
 
 @pytest.fixture
@@ -50,10 +50,10 @@ def sample_page(wiki_dir: Path) -> Path:
 
 
 # ---- the deck, without a deck server ---------------------------------------------------
-# Everything that reaches the flashcard deck goes through scripts.deck.client.DeckClient, so
+# Everything that reaches the flashcard deck goes through studykit.deck.client.DeckClient, so
 # tests stand a FakeDeck in for it: it records the calls and answers from canned records.
 # What the real server does with a call is agentic-spaced-repetition's test suite's business, and
-# tests/test_deck_contract.py checks that the two still agree.
+# tests/deck/test_contract.py checks that the two still agree.
 EPOCH = datetime(2026, 1, 1, tzinfo=UTC)
 
 

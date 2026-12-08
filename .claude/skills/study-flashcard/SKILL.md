@@ -83,9 +83,9 @@ Lead with one line on existing coverage when there is any ("You have 4 cards on 
 1. `create_card` for each picked card, with deckId, front, back, tags and type.
    - **Derived from an existing card** (a split or rephrasing of one with review history)? Pass `inheritFrom: <original id>` on every `create_card`, then delete the original. The new cards keep its FSRS schedule instead of arriving as new cards.
 2. Report in one or two lines: how many were created, and each card's front in short.
-3. **Push to AnkiWeb:** run `scripts/anki-sync sync` silently. Mention it only if it moved something or failed (one line, never blocking).
-4. **Link the wiki:** if a wiki page covers the topic, add the new ids to its `flashcard_ids` and run `scripts/wiki-write <page>` (the wiki-write protocol's index and lint step). Say it in one line. If no page exists, offer once: *No wiki page yet; `/study-walkthrough --write <topic>` writes one.*
-5. Append the session log entry with `scripts/log-append Flashcard`, the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal) as `Topic: ...` style lines (fields: topic, cards created, deck, wiki page linked; a line indented two spaces continues the previous value).
+3. **Push to AnkiWeb:** run `bin/anki-sync sync` silently. Mention it only if it moved something or failed (one line, never blocking).
+4. **Link the wiki:** if a wiki page covers the topic, add the new ids to its `flashcard_ids` and run `bin/wiki-write <page>` (the wiki-write protocol's index and lint step). Say it in one line. If no page exists, offer once: *No wiki page yet; `/study-walkthrough --write <topic>` writes one.*
+5. Append the session log entry with `bin/log-append Flashcard`, the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal) as `Topic: ...` style lines (fields: topic, cards created, deck, wiki page linked; a line indented two spaces continues the previous value).
 
 ## Seeding from an explorable
 

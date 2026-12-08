@@ -5,11 +5,11 @@ import subprocess
 import sys
 import time
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 
-from scripts.session_log import (
+from studykit.config import REPO_ROOT as ROOT
+from studykit.session_log import (
     append_query,
     append_session,
     format_fields,
@@ -20,7 +20,6 @@ from scripts.session_log import (
     parse_fields,
 )
 
-ROOT = Path(__file__).resolve().parent.parent
 NOW = datetime(2026, 11, 26, 8, 5)
 
 
@@ -89,7 +88,7 @@ def test_a_file_already_ending_in_a_blank_line_gets_no_extra_one(tmp_path):
 
 
 def run_cli(tmp_path, *args, stdin=None, shell=None):
-    cmd = [sys.executable, str(ROOT / "scripts" / "log-append"), "--repo-root", str(tmp_path), *args]
+    cmd = [sys.executable, str(ROOT / "bin" / "log-append"), "--repo-root", str(tmp_path), *args]
     if shell is not None:
         return subprocess.run(shell, shell=True, executable="/bin/bash", capture_output=True,
                               text=True, cwd=ROOT, env=_env(tmp_path))
@@ -99,7 +98,7 @@ def run_cli(tmp_path, *args, stdin=None, shell=None):
 
 def _env(tmp_path):
     import os
-    return {**os.environ, "LOGROOT": str(tmp_path), "SCRIPT": str(ROOT / "scripts" / "log-append")}
+    return {**os.environ, "LOGROOT": str(tmp_path), "SCRIPT": str(ROOT / "bin" / "log-append")}
 
 
 def only_log(tmp_path):
@@ -183,7 +182,7 @@ def test_main_in_process_exits_2_without_fields_on_a_terminal(tmp_path):
 def test_parallel_writers_get_unique_numbers_and_one_header(tmp_path):
     procs = [
         subprocess.Popen(
-            [sys.executable, str(ROOT / "scripts" / "log-append"), "--repo-root", str(tmp_path),
+            [sys.executable, str(ROOT / "bin" / "log-append"), "--repo-root", str(tmp_path),
              "Change"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=ROOT,
         )

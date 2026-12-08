@@ -14,7 +14,8 @@ never bulk ingestion.** Nothing is written to the wiki that wasn't worked throug
 | `wiki/` | 67 pages of technical notes, organised by topic (`rails/`, `typescript/`, `security/`, `sql/`, `angular/`, `software-design/`, …) |
 | `logs/` | 72 dated session logs — what was studied, what lapsed, which cards were split and why |
 | `wiki-viewer/` | Next.js app for browsing the wiki and the flashcard deck |
-| `scripts/` | Python tooling, chiefly `ankisync` for pushing cards to Anki |
+| `bin/` | Every command the skills, hooks and other apps run (`wiki-write`, `log-append`, `anki-sync`, …) |
+| `studykit/` | The Python package behind them: `wiki`, `ankisync`, `deck`, `quality`, `session_log` |
 | `canvases/` | Obsidian canvases, e.g. a Pólya "How to Solve It" scaffold |
 | `.claude/` | The skills that drive all of the above |
 
@@ -26,7 +27,7 @@ studied — matched on `flashcard_ids`, falling back to tag overlap. Cards are h
 [agentic-spaced-repetition](https://github.com/OuttaSpaceTime/agentic-spaced-repetition) and reached over MCP.
 
 Every wiki page carries YAML frontmatter with a closed schema (`title`, `aliases`, `tags`,
-`created`, `updated`, `source_skill`, `flashcard_ids`). `scripts/lint` rejects any key outside
+`created`, `updated`, `source_skill`, `flashcard_ids`). `bin/lint` rejects any key outside
 it, so retired fields can't quietly reappear. Wikilinks are absolute from the wiki root —
 `[[architecture/cqrs]]`, never `[[cqrs]]`.
 
@@ -42,7 +43,7 @@ npm --prefix wiki-viewer install
 cp .env.local.example .env.local   # then edit, see below
 ```
 
-`scripts/lint` checks the wiki; `wiki-viewer` serves it.
+`bin/lint` checks the wiki; `wiki-viewer` serves it.
 
 ### Machine-local configuration
 
@@ -60,8 +61,8 @@ from it:
 
 | Consumer | Uses |
 |---|---|
-| `.mcp.json` → `scripts/srs-mcp-server` | `$SRS_DIR/src/mcp/server.ts`, and `DATABASE_URL` |
-| `scripts/ankisync`, `scripts/deck` | `scripts/config.py` → the deck database, handed to agentic-spaced-repetition's app server as `DATABASE_URL` |
+| `.mcp.json` → `bin/srs-mcp-server` | `$SRS_DIR/src/mcp/server.ts`, and `DATABASE_URL` |
+| `studykit/ankisync`, `studykit/deck` | `studykit/config.py` → the deck database, handed to agentic-spaced-repetition's app server as `DATABASE_URL` |
 | `wiki-viewer` | `lib/flashcard-path.ts` → the same, for `lib/deck-client.ts` (the app server, over stdio) |
 
 Environment variables still win over the file, for one-off overrides:
