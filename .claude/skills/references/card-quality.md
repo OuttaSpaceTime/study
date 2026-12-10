@@ -80,6 +80,10 @@ not judged here.
 A code card comes to the judge as its exercise: its kind, what to solve, the code with each solution
 in `{{c1::...}}`, and each case's expression and goal (`.claude/skills/references/code-cards.md`). A `predict` card's
 goals come in `{{c1::...}}` as well, being hidden from the developer until they answer.
+A `predict` goal of `error` or `type error` is a fixed answer word, not a description to judge: `error`
+means the case raises at run time (whatever its class, a JavaScript `TypeError` included), and
+`type error` means the compiler refuses the code before it runs. The app shows these words under
+every prediction, so a brief needs no explanation of them, and they are never `ambiguous_front`.
 agentic-spaced-repetition has already run it, so its goals are true: `incorrect` is about what its `explain`
 says. The count above and the flaws above apply too (`not_atomic`, for a card that needs two ideas), and these:
 
