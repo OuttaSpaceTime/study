@@ -10,9 +10,10 @@ tags:
 - types
 - narrowing
 created: '2026-07-15'
-updated: '2026-07-15'
+updated: '2026-12-10'
 source_skill: study-walkthrough
-flashcard_ids: []
+flashcard_ids:
+- cmxh9jb640002ob1aimgyalrm
 ---
 
 # Type guards and inferred predicates

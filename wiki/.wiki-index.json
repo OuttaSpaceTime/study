@@ -1961,10 +1961,11 @@
       "References"
     ],
     "flashcard_ids": [
-      "cmx5rmr1c00053g1aatqaht50"
+      "cmx5rmr1c00053g1aatqaht50",
+      "cmxh9imzo0000ob1a8s56vq6a"
     ],
     "created": "2026-07-15",
-    "updated": "2026-12-02"
+    "updated": "2026-12-10"
   },
   "typescript/type-guards-and-inferred-predicates": {
     "file": "typescript/type-guards-and-inferred-predicates.md",
@@ -1990,9 +1991,11 @@
       "Related Concepts",
       "References"
     ],
-    "flashcard_ids": [],
+    "flashcard_ids": [
+      "cmxh9jb640002ob1aimgyalrm"
+    ],
     "created": "2026-07-15",
-    "updated": "2026-07-15"
+    "updated": "2026-12-10"
   },
   "devops/deploying-rails-in-containers-on-aws": {
     "file": "devops/deploying-rails-in-containers-on-aws.md",

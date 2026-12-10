@@ -54,9 +54,16 @@ In Anthropic's 2026 trial, debugging was where learning with AI fell furthest be
   expression in that language, compared the language's own way: `==` in Ruby and Python (Python takes
   `True` for `True`, never for `1`); deep and strict in JavaScript and TypeScript, so `{ a: 1 }` is
   an object and a `Set` equals a `Set`.
-- **TypeScript** is type-checked (`tsc --strict`) before any case runs, so a type error is what the
-  developer sees first. That makes "why does the compiler refuse this" a card Ruby and JavaScript can't
-  have. Only `console` is declared: no DOM, no Node types.
+- **TypeScript** is type-checked (`tsc --strict`) before any case runs. A type error in the source
+  stops every case; one in a case's `expr` is that case's alone. That makes "does the compiler refuse
+  this" a card Ruby and JavaScript can't have. Only `console` is declared: no DOM, no Node types.
+- **Predicting an error.** On a `predict` card a goal can be `error` (the case raises when it runs) or
+  `type error` (TypeScript's compiler refuses the source or that case), as on Execute Program. The
+  developer types those words in place of a value. Use them for find-the-error cards: does this
+  compile, does it throw, or what does it give? Mix in cases whose answer is a plain value, or "it's
+  an error" becomes the reflex. `TypeError` (no space) stays JavaScript's runtime class, so a card
+  that throws one at runtime is answered `error`. Only predictions have these words: a fill or compose
+  card's goal is always a value. A case that doesn't parse counts too (`error` where the runtime parses it, `type error` in TypeScript), so read `check_code_card`'s real errors: a typo can pass as an error card.
 - **Postgres**: `source` is SQL that sets up an empty database. A case's `expr` is one query and its
   `goal` the rows as an array of row arrays, `[[1, "ada"], [2, "bob"]]`. Add `ORDER BY` when order is
   part of the answer, because rows are compared as they come. Each case is rolled back, so an
@@ -87,7 +94,7 @@ Execute Program's rules, which the deck server holds:
 - **Giving up is the one failure**: it shows the solution and rates Again.
 - The developer doesn't rate it. The result does.
 - Nothing runs until the developer submits (Shift+Enter), never while typing. A `predict` card shows
-  nothing of the real value until it passes. The others show the output of each submit, with errors as
+  nothing of the real value, nor of a real error, until it passes. The others show the output of each submit, with errors as
   the language prints them.
 
 On the phone there is no runner, so a code card is an ordinary cloze or front-and-back card, rated by
