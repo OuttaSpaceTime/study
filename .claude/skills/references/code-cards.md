@@ -44,7 +44,12 @@ In Anthropic's 2026 trial, debugging was where learning with AI fell furthest be
 ```
 
 - **`brief`**: what to solve, one or two sentences of simple HTML, without the answer.
-- **`source`**: as little code as the idea needs. It is one screen at most.
+- **`source`**: as little code as the idea needs. It is one screen at most, and must not scroll.
+- **`setup`** (optional): code that runs before `source`, in the same scope, and is never shown, after
+  Execute Program's hidden setup. **Plumbing only**: a `require`, a connection, `create_table`, a model the
+  card doesn't ask about. Everything the answer depends on stays in `source`, where it can be read: the
+  rows a query reads, the scope or association it asks about, a callback. The gate flags a card whose
+  answer leans on the setup (`hidden_dependency`). No blanks in it. Leave it out when `source` needs none.
 - **`cases`**: `goal` is an expression (`[1, 2]`, `nil`, `"yes"`), compared with `==` to what `expr`
   gives. Several cases are several inputs, and a good second case catches the tempting wrong answer.
 - **`explain`**: the why, shown once it is over. It is feedback, not an answer to recall, so naming the tempting wrong answer is fine and the gate doesn't count it as extra. It can still be wrong, or give the card away. A card's back limits apply.
@@ -64,6 +69,13 @@ In Anthropic's 2026 trial, debugging was where learning with AI fell furthest be
   an error" becomes the reflex. `TypeError` (no space) stays JavaScript's runtime class, so a card
   that throws one at runtime is answered `error`. Only predictions have these words: a fill or compose
   card's goal is always a value. A case that doesn't parse counts too (`error` where the runtime parses it, `type error` in TypeScript), so read `check_code_card`'s real errors: a typo can pass as an error card.
+- **Ruby** has ActiveSupport and ActiveRecord. A Rails card (scopes, associations, the SQL a query
+  writes) puts the plumbing in `setup`: `require "active_record"`, `establish_connection(adapter:
+  "sqlite3", database: ":memory:")`, `create_table` for each table, and models with nothing to teach.
+  `source` shows the models the lesson is about and every row, written as the code that creates it,
+  one `create!` or one short loop per table, so what is on screen is exactly what is in the database.
+  `to_sql` makes a good `expr` when the SQL is the lesson, but SQLite writes it, so a card about
+  Postgres's own behaviour stays a `postgres` card.
 - **Postgres**: `source` is SQL that sets up an empty database. A case's `expr` is one query and its
   `goal` the rows as an array of row arrays, `[[1, "ada"], [2, "bob"]]`. Add `ORDER BY` when order is
   part of the answer, because rows are compared as they come. Each case is rolled back, so an

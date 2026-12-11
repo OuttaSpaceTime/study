@@ -297,3 +297,19 @@ def test_a_deck_client_that_failed_to_start_is_not_kept(monkeypatch):
     assert gate._deck is None
     assert gate.deck() is gate._deck and len(starts) == 2
     monkeypatch.setattr(gate, "_deck", None)
+
+
+def test_a_code_cards_hidden_setup_reaches_the_judge_labelled_and_apart(env):
+    exercise = {"kind": "predict", "brief": "What comes back?", "setup": "require 'set'", "source": "r = Set[1].size",
+                "explain": "One member.", "cases": [{"expr": "r", "goal": "1"}]}
+    gate.decide({"tool_name": "mcp__srs__create_code_card", "tool_input": {"exercise": exercise}})
+    prompt = calls(env)[-1]["prompt"]
+    assert "Hidden setup, run before the code and never shown:\n<pre>require 'set'</pre>" in prompt
+    assert "<pre>r = Set[1].size" in prompt
+
+
+def test_a_code_card_without_a_setup_has_no_setup_section(env):
+    exercise = {"kind": "predict", "brief": "What comes back?", "source": "r = 1", "explain": "It is.",
+                "cases": [{"expr": "r", "goal": "1"}]}
+    gate.decide({"tool_name": "mcp__srs__create_code_card", "tool_input": {"exercise": exercise}})
+    assert "Hidden setup" not in calls(env)[-1]["prompt"]

@@ -48,7 +48,7 @@ TOOLS = {"mcp__srs__create_card", "mcp__srs__update_card",
          "mcp__srs__create_code_card", "mcp__srs__update_code_card"}
 # What the judge names itself. `not_atomic` and `extra_info` it does not: they are computed from its counts.
 ISSUES = ["incorrect", "too_vague", "ambiguous_front", "opinion_bait", "yes_no", "mismatched", "outdated",
-          "gives_away", "tests_spelling", "padded_code", "fragile"]
+          "gives_away", "tests_spelling", "padded_code", "fragile", "hidden_dependency"]
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -144,8 +144,12 @@ def code_card_to_judge(exercise):
     hide = exercise.get("kind") == "predict"
     cases = "\n".join(f"{c['expr']}  # => " + (f"{{{{c1::{c['goal']}}}}}" if hide else c["goal"])
                       for c in exercise.get("cases", []))
+    # The hidden setup runs first and the developer never sees it, so the judge gets it apart and
+    # labelled: what it holds can't make the card padded, but the answer must not depend on it.
+    setup = exercise.get("setup") or ""
+    hidden = f"Hidden setup, run before the code and never shown:\n<pre>{setup}</pre>\n" if setup else ""
     return {"front": f"Code card, kind {exercise.get('kind', '?')}: {exercise.get('brief', '')}\n"
-                     f"<pre>{exercise.get('source', '')}\n{cases}</pre>",
+                     f"{hidden}<pre>{exercise.get('source', '')}\n{cases}</pre>",
             "back": exercise.get("explain", ""), "code": True}
 
 

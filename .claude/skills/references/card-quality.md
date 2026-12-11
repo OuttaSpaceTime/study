@@ -80,6 +80,8 @@ not judged here.
 A code card comes to the judge as its exercise: its kind, what to solve, the code with each solution
 in `{{c1::...}}`, and each case's expression and goal (`.claude/skills/references/code-cards.md`). A `predict` card's
 goals come in `{{c1::...}}` as well, being hidden from the developer until they answer.
+A hidden setup, when the card has one, comes first and labelled: it runs before the code and the
+developer never sees it, so it never makes a card `padded_code`, but it can make one `hidden_dependency`.
 A `predict` goal of `error` or `type error` is a fixed answer word, not a description to judge: `error`
 means the case raises at run time (whatever its class, a JavaScript `TypeError` included), and
 `type error` means the compiler refuses the code before it runs. The app shows these words under
@@ -93,6 +95,7 @@ says. The count above and the flaws above apply too (`not_atomic`, for a card th
 | `tests_spelling` | A blank asks only for a name or syntax an LSP would offer, with no behaviour to reason about: nothing in the code or the goals tells a right answer from a wrong one except having memorised it. |
 | `padded_code` | Code beyond what the idea needs: setup to scroll past, or more than a screen. |
 | `fragile` | The value depends on the Ruby version, the machine, the time or randomness, in a way two runs on one machine wouldn't show. |
+| `hidden_dependency` | The answer depends on something only the hidden setup shows: a row, a column's value, a scope, a callback, a monkey patch. The setup may hold only plumbing (a require, a connection, the tables, a model the card doesn't ask about), so someone reading the code alone could still work the answer out. |
 
 ## Fixing a flaw: keep the information
 
@@ -103,6 +106,8 @@ A fix must not lose what the card knew. In order of preference:
 - `too_vague`: give the back its missing substance, within the size rules.
 - `ambiguous_front`, `opinion_bait`, `mismatched`, `yes_no`, `gives_away`: rewrite the front (or the back) so the
   card asks and answers one thing.
+- `hidden_dependency`: move what the answer depends on out of the setup into the source (`update_code_card`), and
+  make room for it by hiding more plumbing.
 - `tests_spelling`, `padded_code`, `fragile`, and `gives_away` on a code card: rewrite the exercise (`update_code_card`),
   aiming at the behaviour behind it: a `predict` card or a find-the-bug often says it better. Try it with
   `check_code_card` first. A change of kind is a new card with `inheritFrom` (code-cards.md, "Changing one").
