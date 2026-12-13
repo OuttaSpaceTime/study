@@ -42,7 +42,7 @@ The Omvida app (`~/Code/omvida`, Add → Flashcards) opens this skill as `/study
 - `Context: wiki page [[folder/slug]]`: read that page silently and suggest cards for what it teaches that its `flashcard_ids` do not cover yet.
 - `Context: flashcard <id>: <front>`: the developer was studying that card. Suggest cards for the neighbouring ideas or the gap it exposed, not a rephrasing of it.
 
-`/study-walkthrough` opens it with `Context: explorable <url>`: the interactive page the developer just explored. See "Seeding from an explorable" below.
+`/study-walkthrough` opens it after exploring in omdialog, with the notebook path as context (`explore/<area>/<slug>.ipynb`: read it like any context). An older `Context: explorable <url>` (a claude.ai artifact from before 2026-12-13) still works: see "Seeding from an explorable" below.
 
 ## Step 1: Pressure preflight (always first)
 

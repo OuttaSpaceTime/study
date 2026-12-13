@@ -1,16 +1,16 @@
 ---
 name: study-walkthrough
-description: "Explore a topic hands-on: builds an interactive explorable page (animated step-throughs, lever sandboxes, break-it scenes, predictions) right after a short calibration, gates each next scene behind an assessment question in the chat, then discusses the developer's questions, optionally challenges them Socratically, and writes the wiki page. Trigger keywords: deepen, walkthrough, explore, explorable, study deeper, revisit, create reference, document this pattern."
+description: "Explore a topic hands-on: opens omdialog (a terminal dialog notebook where the developer explores the topic in small steps) right after a short calibration, then discusses what came up, optionally challenges them Socratically, and writes the wiki page. Trigger keywords: deepen, walkthrough, explore, explorable, study deeper, revisit, create reference, document this pattern."
 user_invocable: true
 ---
 
 # /study-walkthrough: Explore, Discuss, Challenge, Write
 
-The developer explores a topic first, in an **explorable**: a small interactive page built whole after a short calibration and published as a private claude.ai Artifact. Each next scene unlocks only once the developer answers an assessment question in the chat. Then they bring their questions to Claude, optionally get challenged further, and the session ends with a wiki page that links the explorable.
+The developer explores a topic first, in **omdialog**: a terminal dialog (a `.ipynb` notebook under `explore/`) where they work through the topic in small steps with its own model. It opens in a kitty window after a short calibration. Then they bring their questions to Claude here, optionally get challenged further, and the session ends with a wiki page that links the notebook.
 
-**Core guarantee:** the developer finishes understanding the mechanism, not having read about it. Every scene made them predict before it revealed, every miss is recorded, and the misses drive the discussion, the challenge and the flashcards.
+**Core guarantee:** the developer finishes understanding the mechanism, not having read about it. They produced their own answers while exploring, the notebook shows where they went wrong, and those misses drive the discussion, the challenge and the flashcards.
 
-**Load the global `explorable` skill (Skill tool) before storyboarding.** It owns the page: the design rules and research in its `design.md`, the scene-by-scene loop, the smoke test, publishing and reading the page's records. This file runs it with the study settings (Phase 2) and adds the wiki, flashcard and log parts.
+**omdialog owns the exploring** (Phase 2); this file adds the calibration, the wiki, flashcard and log parts. The global `explorable` skill (interactive claude.ai artifact) is no longer used here.
 
 ## Wiki Integration
 
@@ -20,26 +20,26 @@ This skill reads from and writes to the developer wiki at `wiki/`. See `referenc
 
 For additional shared interactive principles (scope, handling disagreement, non-interactive mode), see `~/.claude/skills/references/interactive-principles.md`.
 
-- **Build once, gate every Next.** The calibration probes go one per turn. After the last answer, the storyboard and the whole page are built in one turn, with a line in chat per scene written (the explorable skill's Build). From then on, each Next is locked until the developer passes an assessment question on the scene in the chat: a good answer unlocks at once, anything less goes Socratic until they state it fully (the explorable skill's Explore loop). The developer explores without waiting between scenes, and the gate keeps the tight feedback (AGENTS.md, anti-slot-machine).
+- **Calibrate, then hand over.** The calibration probes go one per turn. After the last answer, show the outline and open omdialog (Phase 2). The developer explores there in small steps, producing their own answers (AGENTS.md, anti-slot-machine); the chat waits until they say they are done.
 - Start each phase with `Phase X/5: <title>`. Pause after each phase; never auto-advance.
 - If the developer says "skip" or "I know this", fast-forward immediately.
-- **Read silently, never cat.** `mcp__qmd__query`, `Read` of wiki/index/log files, `mcp__srs__*`, `ArtifactData` reads and the smoke test run without narration and without echoing output. The chat shows only synthesized output: the storyboard, the scene link, the misses, the next question.
+- **Read silently, never cat.** `mcp__qmd__query`, `Read` of wiki/index/log files, `mcp__srs__*`, reads of the notebook run without narration and without echoing output. The chat shows only synthesized output: the outline, the notebook path, the misses, the next question.
 
 ## Answering vs. Socratic: by phase
 
-The explorable reveals by design: the developer predicts, then sees. What Claude says in chat depends on the phase:
+omdialog is Socratic by design: the developer works out each step before it is confirmed. What Claude says in chat depends on the phase:
 
-- **Discuss (Phase 3): answer directly.** The developer explored first and now asks. Answer concisely, grounded in the research facts, and cite a source URL when a claim is version-specific or non-obvious. Then check the answer landed with one small follow-up question, not a quiz.
+- **Discuss (Phase 3): answer directly.** The developer explored in omdialog first and now asks. Answer concisely, grounded in the research facts, and cite a source URL when a claim is version-specific or non-obvious. Then check the answer landed with one small follow-up question, not a quiz.
 - **Challenge (Phase 4): Socratic never-reveal.** The developer produces every answer. One small question at a time. On a wrong or blank answer, decompose into a smaller, more concrete question (a specific value, a one-line snippet, a named scenario); never state the answer to fill the gap. "Make it concrete" or "I don't understand" is a request for a smaller *question*, not for the answer. Confirming a correct answer is fine; saying it first is not. An explicit "just tell me" is honored, then re-probed.
-- **The explorable and the wiki page are reference material** and state the facts. The prediction gate is what keeps the page from handing them over unearned.
+- **The wiki page is reference material** and states the facts; the omdialog exploring is what earned them.
 
 ## Running Ledger
 
 For sessions longer than ~3 phase messages, keep a tiny ledger at the top of each phase message (one line per field, skip empty fields):
 
-- **Explorable:** the artifact URL, `scene k/n unlocked`
-- **Missed:** predictions or challenges the developer got wrong (scene id + one phrase)
-- **Open questions:** from the chat (the page's Ask box sends there too), not yet resolved
+- **Explorable:** the notebook, `explore/<folder>/<slug>.ipynb`
+- **Missed:** questions or challenges the developer got wrong (cell or step + one phrase)
+- **Open questions:** from the chat or left open in the notebook, not yet resolved
 - **Queued:** flashcard / wiki deltas to propose at Phase 5
 
 Chat-only; never written into the wiki page.
@@ -48,7 +48,7 @@ Chat-only; never written into the wiki page.
 
 While the flow is active, end every assistant message with a progress footer as its last line, including clarifying questions and short acknowledgements:
 
-- With steps: `Scene 2/5 · Phase 2/5 — Explore`
+- With steps (a challenge): `Challenge 2/3 · Phase 4/5 — Challenge`
 - Without steps: `Phase 3/5 — Discuss`
 
 Omit it only when the developer opted out of the interactive flow (non-interactive subagent mode, an explicit one-shot request).
@@ -56,11 +56,11 @@ Omit it only when the developer opted out of the interactive flow (non-interacti
 ## MCP and Tool Dependencies
 
 - `srs`: `check_pressure`, `find_similar_cards`, `search_cards`, `get_card`. Cards are `/study-flashcard`'s, which offers code cards where running the code is the test (`references/code-cards.md`).
-- The global **`explorable`** skill: builds, smoke-tests and publishes the page, reads its `attempts`, and answers the questions the page sends to the chat (Artifact, ArtifactData and ArtifactComments tools).
+- **`omdialog`** (on PATH): `omdialog --explore "<topic>"` opens the exploring dialog; its notebook is `explore/<folder>/<slug>.ipynb`, read with `Read` afterwards.
 
 ## Research Grounding
 
-Scenes state facts, and the chat answers the page's questions, so both must come from sources, not model memory. At Phase 1 Step 1, run the **`research-grounding` workflow** (`.claude/workflows/research-grounding.js`) in the background, in parallel with the wiki lookups.
+The wiki page and the chat answers state facts, so both must come from sources, not model memory. At Phase 1 Step 1, run the **`research-grounding` workflow** (`.claude/workflows/research-grounding.js`) in the background, in parallel with the wiki lookups.
 
 **Two lanes, not equal:**
 
@@ -82,12 +82,12 @@ It returns `{ confidence, authoritativeSources[], practitionerSources[], facts[]
 
 **Using the findings:**
 
-- **Scenes:** `loadBearing` facts decide what the scenes show; `misconceptions` are the best prediction options (the wrong answer people actually hold). A scene built before the research returned is checked against it when it lands: a contradicted point is corrected in place and the scene republished, with one line in chat.
-- **Facts for the explorable:** pass the relevant `facts` with their source URLs to the `explorable` skill as its Facts, so its scenes are grounded in them and it skips its own research.
+- **Outline:** `loadBearing` facts decide what the outline covers; `misconceptions` are what to watch for in the notebook (the wrong answer people actually hold).
+- **Check the notebook:** after the exploring, check what the developer and omdialog's model settled against the facts; a contradicted point is raised under Discuss.
 - **Discuss:** facts ground the direct answers; `opinions` and `divergence` become tradeoff answers presented as opinion ("practitioners disagree: ...").
 - **Challenge:** `opinions` unlock judgement questions ("here's a gotcha someone hit in production: why might that happen?"). Never pose a `contradictsGroundTruth` opinion.
 - **Wiki write:** facts go to `## References` (inline-link version-specific claims); load-bearing opinions to `## Tradeoffs & Gotchas` or inline `> [Note]` callouts, attributed.
-- **`confidence: low`:** fewer facts in scenes, more probes, and a `> [Note] Sources sparse. Verify before relying on this page.` callout on the wiki page.
+- **`confidence: low`:** fewer facts in the outline, more probes, and a `> [Note] Sources sparse. Verify before relying on this page.` callout on the wiki page.
 
 **Silent execution.** Don't narrate the workflow or paste its output. If it fails, fall back to one background research subagent with the prompt below; if that fails too, say one line ("research unavailable, proceeding from model knowledge, flagged on the page") and continue.
 
@@ -107,10 +107,10 @@ It returns `{ confidence, authoritativeSources[], practitionerSources[], facts[]
 /study-walkthrough --write <topic>        explore, then always write the wiki page
 /study-walkthrough --from <url>           explore what a URL teaches
 /study-walkthrough <pasted text>          explore the text's key ideas
-/study-walkthrough --no-explore <topic>   no page: straight to Discuss and Challenge in chat
+/study-walkthrough --no-explore <topic>   no omdialog: straight to Discuss and Challenge in chat
 ```
 
-Omvida's "Go deeper" and Add → Wiki entry open this skill with a `Context: wiki page [[folder/slug]]` line. Read that page silently. If it already has `explorables`, **extend that explorable** with scenes for the new depth (same source file, published to its existing URL, see Phase 2) instead of starting a new one.
+Omvida's "Go deeper" and Add → Wiki entry open this skill with a `Context: wiki page [[folder/slug]]` line. Read that page silently. If `explore/<folder>/<slug>.ipynb` already exists, reopen it (`omdialog --explore` with the same topic opens the same file) instead of starting a new one; an old `explorables` URL on the page stays as it is.
 
 ## Mode and Cadence
 
@@ -121,21 +121,21 @@ Omvida's "Go deeper" and Add → Wiki entry open this skill with a `Context: wik
 
 **Cadence** sets the depth. Default **Learning**:
 
-| Cadence | Explore | Discuss | Challenge |
+| Cadence | Explore (omdialog) | Discuss | Challenge |
 | --- | --- | --- | --- |
-| **Learning** | 4-6 scenes | full | offered, recommended |
-| **Refresh** (existing page, or "just refresh") | reuse the page's explorable; 1-2 new scenes only for gaps calibration found | on the gaps | on the gaps |
-| **Concise** | 1-3 scenes, or none | short | one question, no looping |
+| **Learning** | 4-6 steps | full | offered, recommended |
+| **Refresh** (existing page, or "just refresh") | reopen the page's notebook; explore only the gaps calibration found | on the gaps | on the gaps |
+| **Concise** | 1-3 steps, or none | short | one question, no looping |
 
 Announce the cadence with the storyboard. If the developer keeps saying "I know this" (→ Refresh) or "wait, show me that again" (→ Learning), suggest a switch once; never switch silently.
 
 ## Correction Primitive
 
-When the developer corrects something (a scene's behaviour, a fact, an earlier answer):
+When the developer corrects something (a fact, an earlier answer):
 
-- **Edit it in place**: the scene in the source file (then republish), the chat statement, the wiki draft. Never append "actually, X".
+- **Edit it in place**: the chat statement, the wiki draft (a wrong cell in the notebook is the developer's to edit in omdialog). Never append "actually, X".
 - A correction that invalidates a drafted card or wiki section marks it `[STALE — redraw]`; redo it before advancing.
-- One line in chat: "Updated scene 2: the cookie is now omitted on cross-site POSTs."
+- One line in chat: "Updated the draft: the cookie is now omitted on cross-site POSTs."
 
 ## Preflight: SRS Pressure Check
 
@@ -155,41 +155,48 @@ Run it before Phase 1 and before any other tool call, regardless of mode or flag
 3. `find_similar_cards` on the topic.
 4. Start the `research-grounding` workflow in the background (see Research Grounding).
 
-**Step 2: present what exists and calibrate, in one message.** Name existing pages with their `updated` date, their explorable if they have one, and the card count. Then **one** calibration question:
+**Step 2: present what exists and calibrate, in one message.** Name existing pages with their `updated` date, their notebook if one exists, and the card count. Then **one** calibration question:
 
 - Existing material: one targeted recall question from the page or the hardest card back.
-- None: "What do you already know about <topic>, and what do you want to be able to do after this?", then 2-3 quick probes on the load-bearing concepts from the research, **one probe per turn** (the developer asked for this, 2026-11-07). Practical exposure is not conceptual knowledge (2026-10-25: the developer had built an Auth0 login but missed 3 of 5 predictions on what ID tokens, signatures and third-party cookies are). The answers set each scene's mode: **Learn** (worked example, check afterwards) for new concepts, **Predict** only for parts already known; see the `explorable` skill.
+- None: "What do you already know about <topic>, and what do you want to be able to do after this?", then 2-3 quick probes on the load-bearing concepts from the research, **one probe per turn** (the developer asked for this, 2026-11-07). Practical exposure is not conceptual knowledge (2026-10-25: the developer had built an Auth0 login but missed 3 of 5 predictions on what ID tokens, signatures and third-party cookies are). The answers tell omdialog where to start: new concepts get a worked example first, only parts already known get a prediction.
 
-**Step 3: storyboard** as the `explorable` skill's storyboard step describes, from the calibration answer and with the scene count per cadence. For write-focused mode, add the page type (Tutorial/Concept, Problem-Solution, Pattern/Technique, Feature/Tool Overview) and scope: a topic with >5 sub-concepts → suggest splitting; a single fact → suggest adding it to an existing page.
+**Step 3: outline**, from the calibration answer and with the step count per cadence: a short list of the questions the exploring should answer. For write-focused mode, add the page type (Tutorial/Concept, Problem-Solution, Pattern/Technique, Feature/Tool Overview) and scope: a topic with >5 sub-concepts → suggest splitting; a single fact → suggest adding it to an existing page.
 
-> 1. **Why does bank.com get the cookie?** Step-through: a forged form submit. *Predict: does the browser attach bank.com's cookie to a POST from evil.com?*
-> 2. **What does SameSite change?** Lever sandbox: Strict / Lax / None × GET link / POST form / fetch. *Predict: which cells carry the cookie under Lax?*
+> 1. **Why does bank.com get the cookie?** A forged form submit. *Predict: does the browser attach bank.com's cookie to a POST from evil.com?*
+> 2. **What does SameSite change?** Strict / Lax / None × GET link / POST form / fetch. *Predict: which cells carry the cookie under Lax?*
 > 3. ...
 >
-> The page is being built now. Say `stop` to change the plan first.
+> Opening omdialog on it now. Say `stop` to change the plan first.
 
 Go straight on to Phase 2 in the same turn. A storyboard edit the developer asks for later is a correction in place.
 
-### Phase 2/5: Explore (built once, one gate per scene)
+### Phase 2/5: Explore (in omdialog)
 
-Run the `explorable` skill's Build and Explore loop with the study settings:
+1. Open omdialog in its own kitty window, detached so this chat stays free (a Bash command; `<topic>` is the wiki page's title or the developer's topic, short):
 
-- **Source path:** `explore/<folder>/<slug>.html`, git-tracked, where `<folder>/<slug>` is the wiki page key it belongs to (for a new topic, the key the page will get now).
-- **Facts:** the research-grounding facts (Research Grounding).
-- **Extending:** the page's `explorables` URL, when it has one.
-- **Footer:** `Scene 2/5 · Phase 2/5 — Explore`.
-- **Misses** go into the ledger's **Missed**, and so does a scene gate that needed more than one follow-up; short chat questions are answered under Discuss rules, big ones go to **Open questions**.
-- **Gates** are Socratic never-reveal, like Phase 4: the developer produces the answer.
-- **After the last scene,** come back to this flow:
+   ```bash
+   topic=$(cat <<'EOF'
+   <topic>
+   EOF
+   )
+   setsid kitty --directory ~/Code/study --title "Walkthrough · Explore" --class omdialog omdialog "--explore=$topic" >/dev/null 2>&1 &
+   ```
 
-After the last scene: "That's the whole page. Want to discuss what came up, or go straight to a challenge / the write?"
+   The topic goes in through a quoted heredoc (`<<'EOF'`), never inside the command's own quotes: a topic with `"`, `$`, a backtick or `!` would otherwise break out of them. Put the topic text on its own line, unchanged; if it contains a line that is just `EOF`, pick another delimiter. The `=` form keeps a topic that starts with `-` from being read as an option.
+
+   The notebook is `explore/<folder>/<slug>.ipynb`, where `<folder>/<slug>` is the wiki page key it belongs to; omdialog names it from the topic, so a topic the page title matches lands on the right key. Reopening the same topic opens the same file.
+2. Tell the developer in one short message: the outline (what the exploring should answer), that omdialog is open in a new window, that they explore there at their own pace, and to say `done` here when they leave it. Pass nothing else: omdialog has its own model and settings.
+3. **Wait.** Do not narrate, poll or build anything meanwhile. Footer: `Phase 2/5 — Explore`.
+4. On `done`, read the notebook silently (`Read` the `.ipynb`, git-tracked under `explore/`). omdialog records no score: the notebook is the dialog itself (the developer's prompt cells, the model's replies and the cells it added), plus the developer's `★ keeper` marks in the document metadata (`keepers`). So **find the misses by reading**: a prediction or answer the model's reply corrects ("not quite", "that's wrong"), and a step that took several tries, go into the ledger's **Missed**; a question the developer asked that the dialog left open goes to **Open questions**; keepers show what they judged worth remembering. If the notebook is unclear on a point, ask the developer instead of guessing. Check what was settled against the research facts.
+
+After that, come back to this flow: "That's the whole exploring. Want to discuss what came up, or go straight to a challenge / the write?"
 
 ### Phase 3/5: Discuss
 
-1. Read `attempts` once more. Open with what the page recorded, then hand over:
-   > You missed 2 of 5 predictions (scenes 2 and 4) and asked one question in the page (about Lax and top-level navigations). Where do you want to start?
+1. Open with what the notebook recorded, then hand over:
+   > In the notebook, your prediction on SameSite=Lax and POST was corrected twice, and one question about top-level navigations was left open. Where do you want to start?
 2. The developer drives. Answer directly, grounded in the facts (see "Answering vs. Socratic"). One concept per message.
-3. When a question is best answered visually, **offer** a clarifying scene ("I can add a scene that steps through exactly that, want it?"). Build it only on yes, per the Phase 2 loop.
+3. When a question is best worked out step by step, **offer** to continue in omdialog ("want to reopen the notebook and work that one through?"); reopen it as in Phase 2 only on yes.
 4. Before leaving the phase, walk each **Missed** item once: ask the developer how they'd now predict it. A still-wrong answer stays in Missed for the challenge and the flashcards.
 5. Close: "Anything still fuzzy? Otherwise: a challenge, write the page, or done."
 
@@ -197,10 +204,9 @@ After the last scene: "That's the whole page. Want to discuss what came up, or g
 
 Offered, never forced. Recommended in Learning cadence and whenever Missed is non-empty. **Socratic never-reveal applies here.**
 
-- 2-4 challenges, each a single question that makes the developer **produce** something: transfer the mechanism to a new setting, predict a variant the page didn't show, find what breaks if a step is skipped, design the attack or the fix. Target the Missed items and the scenes' combined levers first.
+- 2-4 challenges, each a single question that makes the developer **produce** something: transfer the mechanism to a new setting, predict a variant the page didn't show, find what breaks if a step is skipped, design the attack or the fix. Target the Missed items and the steps' combined levers first.
 - **Probe when possible:** for code-shaped concepts, ask the developer to run a minimal snippet (`curl`, a repl one-liner, a test) and paste the output; compare with their prediction. Capture a load-bearing probe takeaway (Prediction / Command / Output / Takeaway) in the session log.
-- A challenge that is better interactive (a broken config to fix, a sort with a twist) can be an extra **challenge scene** in the page; its answers land in `attempts` with `kind: "challenge"`. Offer it; build on yes.
-- On a miss: decompose into a smaller question until the developer gets there (Learning, Refresh), or note it and move on (Concise). Never reveal.
+- - On a miss: decompose into a smaller question until the developer gets there (Learning, Refresh), or note it and move on (Concise). Never reveal.
 
 ### Phase 5/5: Write & Chain
 
@@ -208,17 +214,17 @@ Offered, never forced. Recommended in Learning cadence and whenever Missed is no
 
 **Write-focused mode:** proceed to the wiki write. **Deepen-focused:** offer:
 
-1. **"add flashcard":** chain to `/study-flashcard <topic>` with `Context: explorable <url>`. It seeds its suggestions from the page's misses (concept/intuition cards only, see Developer Preference).
+1. **"add flashcard":** chain to `/study-flashcard <topic>` with `Context: omdialog notebook explore/<folder>/<slug>.ipynb`. It seeds its suggestions from the notebook's misses (concept/intuition cards only, see Developer Preference).
 2. **"write wiki":** the write below.
 3. **"done":** log the session, no writes.
 
 **The wiki write** (follow `references/wiki-write-protocol.md`):
 
 1. Present an outline first: title and H2 sections, one line each. Wait for confirmation.
-2. Draft the page. It is the reference artifact: it states the facts, compactly, and does not repeat the scenes' prose. A page extending an existing one adds H2 sections, keeps existing links and sets `updated` to today.
-3. **Frontmatter `explorables: [<artifact url>]`** (append to an existing list when this was a new explorable; unchanged when one was extended).
+2. Draft the page. It is the reference artifact: it states the facts, compactly, and does not repeat the notebook. A page extending an existing one adds H2 sections, keeps existing links and sets `updated` to today.
+3. **The notebook:** one line under `## References`, `Explore notebook: explore/<folder>/<slug>.ipynb`. Leave `explorables` (web URLs, Omvida's Explore button) as it is; Omvida's `x` key opens omdialog on the page.
 4. Include `flashcard_ids` for related cards, `## Related Concepts`, `## References`, and `## Tradeoffs & Gotchas` when practitioner opinion is load-bearing (see Wiki Page Structure).
-5. Run `bin/wiki-write <page>`, then offer "show in Omvida": the page now has an Explore button.
+5. Run `bin/wiki-write <page>`, then offer "show in Omvida".
 
 **Session log:** `bin/log-append Walkthrough` with the fields on stdin through a quoted heredoc (`<<'EOF'`, so backticks and `$` stay literal): one `Name: value` line per bullet below, in this order, and a line indented two spaces continues the previous value. It writes the header and numbers the session.
 
@@ -237,16 +243,16 @@ The fields:
 - **Mode:** deepen-focused
 - **Cadence:** learning
 - **Starting level:** knew the attack shape, not why SameSite=Lax still allows top-level GETs
-- **Explorable:** https://claude.ai/artifact/... (`explore/security/csrf.html`, 5 scenes)
-- **Predictions:** 3/5 right; missed scene 2 (Lax on POST), scene 4 (token in cookie vs. form)
-- **Questions:** 2 in the page, 1 in chat (Lax+POST two-minute window)
+- **Explorable:** `explore/security/csrf.ipynb` (omdialog, 5 steps)
+- **Predictions:** 3/5 right; missed step 2 (Lax on POST), step 4 (token in cookie vs. form)
+- **Questions:** 2 in the notebook, 1 in chat (Lax+POST two-minute window)
 - **Challenge:** 3 asked, 2 right first try, 1 after decomposing
-- **Wiki updates:** [[security/csrf]] extended with 2 sections, `explorables` added
+- **Wiki updates:** [[security/csrf]] extended with 2 sections, notebook linked
 - **Flashcards:** 2 created from misses
 - **Research:** research-grounding — 2 authoritative (RFC 6265bis, MDN) + 2 practitioner; confidence: high
 - **Surprising:** expected Lax to block every cross-site POST; the misses say the token-vs-cookie distinction was the real gap
 - **Heuristic:** SameSite is a default-deny for subresources, not a CSRF defence on its own
-- **Next-time unblocker:** a scene that replays the same attack under each SameSite value side by side
+- **Next-time unblocker:** a step that replays the same attack under each SameSite value side by side
 ```
 
 Look-back fields are mandatory in Learning, recommended in Refresh, and collapse to one **Takeaway:** line in Concise. If nothing surprised, write `Surprising: none — cadence may have been too shallow`.
@@ -268,27 +274,24 @@ Writing style: concise, technically precise, practical, insightful, no emojis.
 
 **Into /study-walkthrough:** `/study` lapses on a topic ("2 lapses on CSRF, explore it?"); Omvida's Go deeper and Add → Wiki entry; `/study-flashcard` when a topic is new to the developer.
 
-**Out of /study-walkthrough:** `/study-flashcard` with the explorable as context (cards from misses); `/study` to review related cards right away. Offer one at a time.
+**Out of /study-walkthrough:** `/study-flashcard` with the notebook as context (cards from misses); `/study` to review related cards right away. Offer one at a time.
 
 ## Guardrails
 
 **Always:**
-- Preflight first; calibration probes one per turn, then the whole page built in one turn.
-- Smoke-tested before every publish, always published from the same source path.
-- Every Next unlocked by Claude only after the developer passed that scene's assessment question.
-- Every scene asks one question and gates its reveal behind a prediction.
-- Read the page's `attempts` when the developer comes back, and let the misses drive Discuss, Challenge and the flashcards. Questions from the page arrive in the chat.
-- Ground scenes and chat answers in the authoritative research; opinions stay labelled.
+- Preflight first; calibration probes one per turn, then omdialog opened once.
+- Read the notebook when the developer comes back, and let the misses drive Discuss, Challenge and the flashcards.
+- Ground the outline and chat answers in the authoritative research; opinions stay labelled.
 - Log every session, even with no wiki write.
 
 **Never:**
-- Put a wall of text, autoplay motion or decoration in a scene (the `explorable` skill's `design.md`, Anti-patterns).
+- Explore in the chat in place of omdialog, or open it for real in non-interactive mode.
 - Reveal answers in the Challenge phase (explicit request excepted).
 - Present a practitioner opinion as fact, or cite a factual claim only to a blog.
 - Auto-write the wiki page in deepen-focused mode, or create flashcards without the developer picking them.
 
 ## Developer Preference: Intuition First, Syntax as Reference
 
-The developer wants **high-level intuition and evaluation capacity**: tradeoffs, design principles, mental models, "when/why X over Y", threat models, failure modes, concepts portable across languages. Scenes should make *mechanisms* visible, not quiz syntax. Syntax details (API signatures, flag defaults) are welcome on the wiki page as lookup material.
+The developer wants **high-level intuition and evaluation capacity**: tradeoffs, design principles, mental models, "when/why X over Y", threat models, failure modes, concepts portable across languages. The exploring should make *mechanisms* visible, not quiz syntax. Syntax details (API signatures, flag defaults) are welcome on the wiki page as lookup material.
 
 **Hard rule for the flashcard handoff:** no syntax-recall cards. Only concept, tradeoff and intuition cards enter the SRS, **breadth first**: the first cards on a topic are its most general, transferable concepts, phrased with roles (the identity provider, the API, the browser) rather than products. Vendor and version specifics stay on the wiki page and become cards only when the developer deepens the topic or asks. See `/study-flashcard`, "Breadth first".
