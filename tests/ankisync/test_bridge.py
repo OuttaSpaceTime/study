@@ -10,6 +10,7 @@ import dataclasses
 import re
 from datetime import UTC, datetime
 
+import pytest
 from anki.collection import Collection
 
 from studykit.ankisync import bridge
@@ -220,3 +221,41 @@ class TestReviewState:
             assert sorted(states) == [2, 3]
         finally:
             col.close()
+
+
+def _refused():
+    from anki.errors import SyncError, SyncErrorKind
+
+    return SyncError("Email or password was incorrect; please try again.", None, None, None, SyncErrorKind.AUTH)
+
+
+class _FakeCol:
+    """Stands in for a Collection: a saved token that AnkiWeb refuses, until a login replaces it."""
+
+    def __init__(self, tmp_path, token_ok):
+        self._auth_path = tmp_path / "sync_auth.bin"
+        self._auth_path.write_bytes(b"stale")
+        self.token_ok = token_ok
+        self.calls = 0
+
+    def sync(self, user=None, passw=None, media=False, upload=False):
+        self.calls += 1
+        if self._auth_path.exists() and not self.token_ok:
+            raise _refused()
+        return "synced"
+
+
+def test_sync_remote_relogs_in_when_the_saved_token_is_refused(tmp_path):
+    col = _FakeCol(tmp_path, token_ok=False)
+    assert bridge.sync_remote(col, "a@b.c", "pw") == "synced"
+    assert col.calls == 2
+    assert (tmp_path / "sync_auth.bin.old").exists()
+
+
+def test_sync_remote_without_credentials_keeps_the_token_and_raises(tmp_path):
+    from anki.errors import SyncError
+
+    col = _FakeCol(tmp_path, token_ok=False)
+    with pytest.raises(SyncError):
+        bridge.sync_remote(col, None, None)
+    assert (tmp_path / "sync_auth.bin").exists()

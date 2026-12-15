@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 import fastanki.core  # noqa: F401
 from anki.cards import FSRSMemoryState
 from anki.collection import Collection
+from anki.errors import SyncError
 
 from studykit.ankisync.convert import (
     STATE_NEW,
@@ -297,4 +298,16 @@ def sync_remote(
 ):
     # upload=True resolves a forced full sync by uploading the bridge to AnkiWeb
     # (first sync against an empty account); default resolves by downloading.
-    return col.sync(user=user, passw=passw, media=media, upload=upload)
+    try:
+        return col.sync(user=user, passw=passw, media=media, upload=upload)
+    except SyncError:
+        # fastanki trusts the saved token (sync_auth.bin) and only logs in when
+        # the file is missing, so a token that AnkiWeb no longer accepts (the
+        # account's email or password changed) fails as "Email or password was
+        # incorrect" without ever trying the credentials. Set the token aside
+        # and log in once with them; if that fails too, the error is real.
+        token = col._auth_path
+        if not (user and passw) or not token.exists():
+            raise
+        token.replace(token.with_name(token.name + ".old"))
+        return col.sync(user=user, passw=passw, media=media, upload=upload)
