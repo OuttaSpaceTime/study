@@ -161,7 +161,7 @@ Example when nothing is due:
 
 If cards span multiple decks, **interleave** them — don't exhaust one deck before starting the next. Mix topics to strengthen cross-domain connections.
 
-**Intra-day repeats (learning steps).** Any rating that leaves a card in an intra-day learning step re-queues it at the end of the current session — the server appends it with reason `learning_repeat` and `get_next_card` serves it again after the remaining cards. In FSRS terms: Again always repeats; Hard repeats on learning/relearning cards; Good repeats on brand-new cards (10-minute step). A card leaves the session only once its interval is a day or more.
+**Intra-day repeats (learning steps).** Any rating that leaves a card in an intra-day learning step re-queues it in the current session with reason `learning_repeat`: a card the session brought in as new comes back at the end, any other once the reviews are through, before the next new card. It comes back even if its step's minutes aren't up. In FSRS terms: Again always repeats; Hard repeats on learning/relearning cards; Good repeats on brand-new cards (10-minute step). A card leaves the session only once its interval is a day or more.
 
 - Mark repeat presentations in the position line: `Card 13/13 — [Deck Name] (repeat)`. `get_next_card` flags these with `repeat: true`, and its `total` already includes every re-queue (see Session Rules).
 - Evaluate and rate honestly each time. A repeat rated Again comes back again; that's the point.
