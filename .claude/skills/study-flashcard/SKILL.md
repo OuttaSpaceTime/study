@@ -1,6 +1,6 @@
 ---
 name: study-flashcard
-description: "Create SRS flashcards directly: suggest a few ready card fronts on a topic, the developer picks or edits them, they are created. Checks pressure and existing cards first. When the topic has an explorable, the predictions the developer missed there come first. For learning the topic itself, the developer calls /study-walkthrough or /study. Trigger keywords: create flashcard, add flashcard, new flashcard, make flashcard, cards on this."
+description: "Create SRS flashcards directly: suggest a few ready card fronts on a topic, the developer picks or edits them, they are created. Checks pressure and existing cards first. When the topic has an explorable or an omdialog notebook, the predictions the developer missed there come first; `--miss` turns a real review miss into a find-the-bug and a why card. For learning the topic itself, the developer calls /study-walkthrough or /study. Trigger keywords: create flashcard, add flashcard, new flashcard, make flashcard, cards on this."
 user_invocable: true
 ---
 
@@ -35,6 +35,7 @@ Reading an explorable's recorded answers uses the `ArtifactData` tool (deferred:
 /study-flashcard <topic> <deck-name>      cards on a topic, in that deck
 /study-flashcard --from <url>             cards from a page (WebFetch it)
 /study-flashcard <a paragraph of text>    cards from the text's key ideas
+/study-flashcard --miss <what was missed> cards from a real miss in a review: see "Seeding from a miss"
 ```
 
 The Omvida app (`~/Code/omvida`, Add → Flashcards) opens this skill as `/study-flashcard <topic>` with a `Context:` line under it:
@@ -42,7 +43,7 @@ The Omvida app (`~/Code/omvida`, Add → Flashcards) opens this skill as `/study
 - `Context: wiki page [[folder/slug]]`: read that page silently and suggest cards for what it teaches that its `flashcard_ids` do not cover yet.
 - `Context: flashcard <id>: <front>`: the developer was studying that card. Suggest cards for the neighbouring ideas or the gap it exposed, not a rephrasing of it.
 
-`/study-walkthrough` opens it after exploring in omdialog, with the notebook path as context (`explore/<area>/<slug>.ipynb`: read it like any context). An older `Context: explorable <url>` (a claude.ai artifact from before 2026-12-13) still works: see "Seeding from an explorable" below.
+`/study-walkthrough` opens it after exploring in omdialog, with the notebook path as context (`explore/<area>/<slug>.ipynb`), and omdialog's keeper hand-off opens it with `Context: omdialog` and the developer's picks: see "Seeding from omdialog" below. An older `Context: explorable <url>` (a claude.ai artifact from before 2026-12-13) still works: see "Seeding from an explorable".
 
 ## Step 1: Pressure preflight (always first)
 
@@ -56,6 +57,7 @@ Call `check_pressure` before anything else and follow `references/srs-pressure-c
 
 1. **Deck.** `list_decks`. Pick the deck that already holds this topic's cards. Ask in one line only if two decks fit equally.
 2. **What exists.** `find_similar_cards` with the topic, and with each draft front before suggesting it. Read `wiki/.wiki-index.json` for a page on the topic and its `flashcard_ids`.
+   - **Cluster stop.** When 5 or more existing cards share a draft's idea (above 50% and the same answer underneath), the idea is covered: drop the draft. If those cards have matured (`internalized`), offer at most one integrative card in its place: how the idea meets a neighbouring one, or where it fails. Otherwise say in the coverage line that the idea is covered and suggest nothing on it (`card-patterns.md`, "The deck").
 3. **Explorable misses.** See "Seeding from an explorable".
 
 The lookups in 1-3 do not depend on each other: make them in one turn.
@@ -97,6 +99,24 @@ Applies when there is an explorable: the `Context: explorable <url>` line, or a 
 - **Correct answers are not candidates** unless the developer asks for more cards; the page already showed they have it.
 - Read the attempts silently and never show the raw records. If the read fails, fall back to the normal suggestions and say nothing about it.
 
+## Seeding from omdialog
+
+Applies with `Context: omdialog` (the keeper hand-off) or a notebook path from `/study-walkthrough`.
+
+- **The picks first.** The developer marked them, so each pick is a suggestion slot before anything else. Its `why` line says what made it worth keeping: aim the card at that.
+- **Then the misses.** Read the notebook silently for cells where the developer guessed, predicted or claimed something and the reply corrected it (or a run showed otherwise). Each is a miss and fills the next slots, under the same rules as "Seeding from an explorable": a grounded front from the cell's situation, aimed at the wrong model, with one italic line naming it (*from your guess in the notebook: you expected the index to be used*). What the developer got right is not a candidate.
+- A notebook that can't be read falls back to the picks alone, without comment.
+
+## Seeding from a miss
+
+`/study-flashcard --miss <what was missed>`: something that slipped through a real review, by the developer or by an agent, given as a diff, an MR (`gh pr diff <n>`), a file and line, or a description. **A miss from real work is the card most likely to pay off**, since it is exactly what the developer needed and didn't have.
+
+1. **Find the idea.** Name in one sentence the general concept the miss turns on, one level up from this codebase (breadth first: roles, not products): "a guard added to the controller but not the background job" is "authorization belongs where every caller passes through".
+2. **Suggest at most two cards:**
+   - **A find-the-bug code card** when the idea can run in a runner (`code-cards.md`): the smallest code that shows the same bug, rebuilt from scratch, with nothing of the real codebase (names, schema, business rules) in it. Draft it with `check_code_card` as usual. Leave it out when the idea doesn't run.
+   - **A why card** on the concept, from a situation like the miss, without naming the concept (`card-patterns.md`).
+3. The rest is this skill as usual: pressure first, the cluster stop and duplicate check, the developer's pick. When the deck already holds the idea and it was still missed, say so: the card exists but didn't transfer, so suggest a find-the-bug or situation version of it rather than another card of the same shape.
+
 ## Guardrails
 
 **Always:**
@@ -118,6 +138,8 @@ These are the drafting side of `.claude/skills/references/card-quality.md`, whic
 - **Count what is asked: exactly one.** A rider ("with its default", "and name the axis") or a chosen list ("three ways") is more than one, each its own card.
 - **Count what the back says: nothing the front did not ask.** Cover each sentence: if the answer still stands, it is extra. A fix, a default, a name, an example sentence goes on its own card or goes away. The gate counts these on every write and refuses a card that fails.
 - **One recall target.** No superlatives or judgments with several defensible answers ("the single most effective", "the best way"). Name the scenario or principle being tested instead.
+- **Don't name the concept the answer turns on.** Describe the situation and let the developer recognise which idea applies; naming it is fine when the card is about the concept itself (`card-patterns.md`, "Let the developer recognise the concept").
+- **Not a lookup.** A back that is only a value, spelling, default or API name a reference gives at once fails the gate (`lookup_fact`). Ask for the reason behind it.
 - **Self-contained front.** Exactly one answer is right without seeing the back. "What is the private key used for?" could mean TLS, JWT or SSH. Write "In a TLS handshake, what does the server's private key do?". This *Ambiguous front* is the most common defect in the deck.
 - **A back worth learning.** A precise one-liner is fine; a vague gesture ("store sensitive data in the database") is not.
 

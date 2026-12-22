@@ -33,6 +33,12 @@ twice: count what the front asks, then cover each sentence of the back and ask w
 | Ambiguous | What is the private key used for? | In a TLS handshake, what does the server's private key prove? |
 | No context | Which software principle supports passing the full object? | When a method takes a whole order rather than its id, which principle is being served? |
 | Answer in the front | Which SOLID principle says modules depend on abstractions? | When a report's policy calls a mailer through an interface the policy owns, which principle is at work? |
+| Concept named for you | Under a nonce-based CSP, why can't an attacker reuse a nonce leaked yesterday? | An attacker copies the nonce from yesterday's page source onto an injected script. Why doesn't it run today? |
+
+**Let the developer recognise the concept.** In a real review nobody says "this is a CSP question": seeing which
+idea applies is the skill, and a front that names it trains only the step after. When the answer depends on
+recognising the concept, describe the situation and leave the name out. Naming it is right when the card is about
+the concept itself: what it does, how two of them differ, why a rule holds.
 
 Not flaws, so don't split them away:
 
@@ -64,6 +70,10 @@ Strongest first. All of these still ask one thing.
   card once its parts are solid (Matuschak).
 - **Near-duplicates are not angles.** Two cards with one answer and one question compete at recall.
   Fold them, or make them differ on purpose (a contrast).
+- **A covered idea gets no more atomic cards.** Atomicity applied without a stop broke one idea (a CSP nonce is a
+  fresh secret the injected markup can't know) into 15 cards, most drilling the same answer (cleaned up 2026-12-21).
+  Once about five cards hold an idea, the next card on it is one integrative card, how it meets a neighbouring idea
+  or where it fails, and only after those five have matured.
 - **Facts need practice as well.** A card and writing the code are different contexts. Code cards and real work
   close the gap; a deck alone doesn't.
 

@@ -21,6 +21,12 @@ In Anthropic's 2026 trial, debugging was where learning with AI fell furthest be
 | A contrast (`each` beside `map`, `==` beside `equal?`) | One API in isolation |
 | The concept, breadth first | Version quirks, exact signatures |
 
+**Every topic that runs gets a find-the-bug on a realistic change.** Language-behaviour `predict` cards (what does
+`each` return?) are good, but reviewing an agent's diff means spotting a wrong line in code that looks plausible. So
+when a topic's behaviour can be shown in code, at least one of its code cards is a small change of the kind an agent
+hands you (a query, a scope, a guard, a migration step) with one bug the cases expose: the developer fixes the blank,
+or predicts the wrong value it gives. Name roles, not products, as on any card.
+
 ## The three kinds
 
 | Kind | The developer | The format | On Anki |
