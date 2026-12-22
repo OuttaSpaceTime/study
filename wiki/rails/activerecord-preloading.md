@@ -16,10 +16,12 @@ updated: '2026-05-05'
 source_skill: study-walkthrough
 flashcard_ids:
 - cmw1i74ik0000uo1alwjmgjob
-- cmw1i77u50001uo1anf8vxslh
+- cmxz5l5rl0005dh1alo6htwgc
 - cmw1i7dbv0002uo1aw598ivis
 - cmw1i7ful0003uo1axaov0oaz
 - cmosqd3r80001h30mwd2tbpht
+- cmxppdmcp00037o1aqy8a0i1n
+- cmxppdrxl00087o1a7r24og3p
 ---
 
 # ActiveRecord preloading: joins, preload, eager_load, includes
