@@ -22,7 +22,6 @@ flashcard_ids:
 - cmqu0ttxx0006150myqedtn6q
 - cmvxkd8vd0000jt1ah8zzsvjv
 - cmqu0tvnw0007150msfy24wz5
-- cmw25anxq00003r1au4un8ndr
 ---
 
 # Database transactions

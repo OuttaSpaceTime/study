@@ -16,7 +16,7 @@ flashcard_ids:
 - cmne7xw1v01u10msoxw2b49vt
 - cmne7xw2401u30msofm43aa2a
 - cmne7xvym01t50msou805xi7h
-- cmw1tb1s000007d1al7go1hw2
+- cmxz5lmhg000cdh1aiu182pwy
 ---
 
 # HSTS (HTTP Strict-Transport-Security)
