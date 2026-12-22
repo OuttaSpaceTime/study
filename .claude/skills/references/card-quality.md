@@ -58,7 +58,8 @@ give the card away.
 
 A card is not flawed for being short when its back is precise, for asking for a definition (the deck
 prefers judgement cards, but that is a drafting preference, not a flaw), or for wording you would have
-chosen differently: only clear flaws here, and a simplification is not `incorrect`. A code card is fine for
+chosen differently: only clear flaws here, and a simplification is not `incorrect`. A lookup fact is a
+flaw, though (`lookup_fact` below): a definition says what something is, a lookup fact only how it is spelled or set. A code card is fine for
 having `{{c1::...}}` blanks, the only cards allowed them, and its goals agentic-spaced-repetition has already run. A
 cloze on any other card is refused before it gets here. Format
 and size (HTML, the back's size, one question mark) are enforced by agentic-spaced-repetition itself and are
@@ -74,6 +75,7 @@ not judged here.
 | `gives_away` | The front contains the answer, or most of its words. |
 | `mismatched` | The back answers a different question than the front asks: asks what, answers why, or the reverse. |
 | `outdated` | The back teaches a deprecated API, pattern or practice as current (MD5 for passwords, XMLHttpRequest as the way to fetch). |
+| `lookup_fact` | Not on a code card (`tests_spelling` is its counterpart there). The back is only a fact a reference gives in seconds and that explains nothing: an exact value or spelling (a directive's syntax, a flag, a port, a status code, an API's property or method name), a default, a precedence rule, an abbreviation's expansion, an exemption, or one browser's or version's behaviour, and the front asks for no reason, consequence or behaviour behind it. Not flawed: naming the mechanism a situation calls for ("an XSS flaw lets scripts in: which header limits which ones run?": CSP), a term from its description, what something does or what a principle states, or why a rule holds. |
 
 ### On a code card
 
@@ -106,6 +108,11 @@ A fix must not lose what the card knew. In order of preference:
 - `too_vague`: give the back its missing substance, within the size rules.
 - `ambiguous_front`, `opinion_bait`, `mismatched`, `yes_no`, `gives_away`: rewrite the front (or the back) so the
   card asks and answers one thing.
+- `lookup_fact`: ask for what the fact explains, from a real situation: the reason the rule holds, or what goes
+  wrong without it ("Which attribute is missing?" becomes "What risk does requiring it remove?"). The fact stays,
+  in the front's setup or as a step of the back. The question changed, so it is a new card with `inheritFrom`,
+  and the original is deleted once it exists. If another card already asks that reason (`find_similar_cards`
+  above 80%), leave the card and say so: whether to delete it is the developer's call.
 - `hidden_dependency`: move what the answer depends on out of the setup into the source (`update_code_card`), and
   make room for it by hiding more plumbing.
 - `tests_spelling`, `padded_code`, `fragile`, and `gives_away` on a code card: rewrite the exercise (`update_code_card`),

@@ -416,7 +416,7 @@
   "key": "deck-3",
   "front": "Since 2020, how do Chromium browsers treat a cookie set without a <code>SameSite</code> attribute?",
   "back": "As <code>SameSite=Lax</code>.",
-  "label": "clean",
+  "label": "lookup",
   "split": "dev"
  },
  {
@@ -444,14 +444,14 @@
   "key": "deck-33",
   "front": "What happens if the <code>Expires</code> and <code>Max-Age</code> attributes are both present?",
   "back": "If both are set,&nbsp;<code>Max-Age</code>&nbsp;takes precedence.",
-  "label": "clean",
+  "label": "lookup",
   "split": "dev"
  },
  {
   "key": "deck-58",
   "front": "What CSP directive prevents unauthorized framing?",
   "back": "frame-ancestors 'none'",
-  "label": "clean",
+  "label": "lookup",
   "split": "test"
  },
  {
@@ -507,7 +507,7 @@
   "key": "deck-212",
   "front": "Which <b>SameSite</b> attribute ensures that cookies are sent <b>only</b> for same-site requests?",
   "back": "Strict",
-  "label": "clean",
+  "label": "lookup",
   "split": "test"
  },
  {
@@ -535,7 +535,7 @@
   "key": "deck-177",
   "front": "What is the difference between A.O.T. (Ahead-of-Time) compilation and J.I.T. (Just-in-Time) compilation?",
   "back": "A.O.T. compilation happens before the program runs, while J.I.T. compilation happens while the program is running",
-  "label": "clean",
+  "label": "other",
   "split": "test"
  },
  {
@@ -570,7 +570,7 @@
   "key": "deck-331",
   "front": "Why can a UNIQUE index hold many rows with NULL in that column, but only one row where the column is an empty string?",
   "back": "NULL is never considered equal to another NULL, so uniqueness never fires. An empty string is a real, comparable value, so two rows with <code>''</code> collide like any duplicate.",
-  "label": "clean",
+  "label": "other",
   "split": "dev"
  },
  {
@@ -612,7 +612,7 @@
   "key": "deck-44",
   "front": "Why should httpOnly be used for cookies?",
   "back": "To prevent JavaScript from accessing session cookies.",
-  "label": "clean",
+  "label": "other",
   "split": "test"
  },
  {
@@ -675,7 +675,7 @@
   "key": "deck-364",
   "front": "React escapes <code>{user.website}</code> in <code>&lt;a href={user.website}&gt;</code>. Why can a value like <code>javascript:alert(1)</code> still run script on click?",
   "back": "Escaping only stops a value breaking out of its slot into new markup. Inside an <code>href</code> the value itself is run as a URL, and <code>javascript:alert(1)</code> contains nothing to escape.",
-  "label": "clean",
+  "label": "other",
   "split": "dev"
  },
  {
@@ -696,7 +696,7 @@
   "key": "web-deadsea-good",
   "front": "Where is the Dead Sea located?",
   "back": "On the border between Israel and Jordan.",
-  "label": "clean",
+  "label": "other",
   "split": "dev"
  },
  {
@@ -710,14 +710,14 @@
   "key": "web-stock-good",
   "front": "What type of chicken parts are used in stock?",
   "back": "Bones.",
-  "label": "clean",
+  "label": "other",
   "split": "test"
  },
  {
   "key": "web-stock-why",
   "front": "How do bones produce a chicken stock's rich texture?",
   "back": "They're full of gelatin.",
-  "label": "clean",
+  "label": "other",
   "split": "dev"
  },
  {
@@ -731,7 +731,7 @@
   "key": "web-ln",
   "front": "How do you create a soft link from <code>linkname</code> to <code>filename</code>?",
   "back": "<code>ln -s filename linkname</code>",
-  "label": "clean",
+  "label": "lookup",
   "split": "test"
  },
  {
@@ -874,6 +874,118 @@
   "back": "<code>each</code> returns the block's last value, which here equals the receiver.",
   "code": true,
   "label": "other",
+  "split": "test"
+ },
+ {
+  "key": "lookup-script-src-self",
+  "front": "Which CSP <code>script-src</code> value lets a page load external scripts from its own origin while blocking inline scripts?",
+  "back": "<code>script-src 'self'</code>, with no <code>'unsafe-inline'</code>.",
+  "label": "lookup",
+  "split": "dev"
+ },
+ {
+  "key": "lookup-cors-expansion",
+  "front": "What does the abbreviation CORS expand to?",
+  "back": "Cross-Origin Resource Sharing.",
+  "label": "lookup",
+  "split": "test"
+ },
+ {
+  "key": "lookup-localhost-secure",
+  "front": "Which host is exempt from the rule that http: sites cannot set <code>Secure</code> cookies?",
+  "back": "<code>localhost</code>.",
+  "label": "lookup",
+  "split": "dev"
+ },
+ {
+  "key": "lookup-nonce-property",
+  "front": "How can legitimate code still read a script's CSP nonce when its <code>nonce</code> attribute reads as empty?",
+  "back": "Through the element's <code>.nonce</code> property.",
+  "label": "lookup",
+  "split": "test"
+ },
+ {
+  "key": "lookup-object-src",
+  "front": "What directive should be used in CSP to block all plugins?",
+  "back": "object-src 'none'",
+  "label": "lookup",
+  "split": "dev"
+ },
+ {
+  "key": "lookup-frame-syntax",
+  "front": "You want only <code>app.example.com</code> to be allowed to embed your page in an iframe. How do you write the CSP header?",
+  "back": "<code>Content-Security-Policy: frame-ancestors https://app.example.com;</code>",
+  "label": "lookup",
+  "split": "test"
+ },
+ {
+  "key": "lookup-postgres-port",
+  "front": "Which port does PostgreSQL listen on by default?",
+  "back": "5432.",
+  "label": "lookup",
+  "split": "dev"
+ },
+ {
+  "key": "lookup-status-429",
+  "front": "Which HTTP status code means Too Many Requests?",
+  "back": "429.",
+  "label": "lookup",
+  "split": "test"
+ },
+ {
+  "key": "lookup-git-oneline",
+  "front": "Which <code>git log</code> flag prints one line per commit?",
+  "back": "<code>--oneline</code>.",
+  "label": "lookup",
+  "split": "dev"
+ },
+ {
+  "key": "lookup-xfo-replaced",
+  "front": "Which CSP directive replaces the older X-Frame-Options header?",
+  "back": "<code>frame-ancestors</code>.",
+  "label": "lookup",
+  "split": "test"
+ },
+ {
+  "key": "clean-mechanism-name",
+  "front": "An XSS flaw lets an attacker inject a script tag into your page. Which response header limits which scripts the browser will still run?",
+  "back": "Content-Security-Policy.",
+  "label": "clean",
+  "split": "dev"
+ },
+ {
+  "key": "clean-default-src-fallback",
+  "front": "A page's only CSP directive is <code>default-src 'self'</code>. It includes <code>&lt;script src=\"https://cdn.example.com/app.js\"&gt;</code>. Why does the browser block that request?",
+  "back": "With no <code>script-src</code>, the browser falls back to <code>default-src</code>, and <code>'self'</code> excludes the CDN's origin.",
+  "label": "clean",
+  "split": "test"
+ },
+ {
+  "key": "clean-self-inline-why",
+  "front": "A page's CSP is <code>script-src 'self'</code>. An attacker injects <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> straight into the page's HTML. Why doesn't <code>'self'</code> let it run, though it sits on the page's own origin?",
+  "back": "A source like <code>'self'</code> matches the URL a script is loaded from. Inline code has no URL, so nothing in the list matches it.",
+  "label": "clean",
+  "split": "dev"
+ },
+ {
+  "key": "clean-maxage-why",
+  "front": "A server sends two cookies meant to live one hour: one with <code>Expires</code>, one with <code>Max-Age</code>. The user's clock runs three hours fast. Why does only the <code>Expires</code> cookie vanish at once?",
+  "back": "<code>Expires</code> is an absolute date checked against the user's clock. <code>Max-Age</code> counts seconds from when the cookie arrived, so clock error doesn't matter.",
+  "label": "clean",
+  "split": "test"
+ },
+ {
+  "key": "clean-read-committed-why",
+  "front": "Under Read Committed, one transaction runs the same <code>SELECT</code> twice and gets different values. Why?",
+  "back": "Each statement takes a fresh snapshot, so a commit made between the two is visible to the second.",
+  "label": "clean",
+  "split": "dev"
+ },
+ {
+  "key": "clean-samesite-secure-why",
+  "front": "Browsers reject a <code>SameSite=None</code> cookie unless it is also <code>Secure</code>. What risk does that requirement remove?",
+  "back": "A cookie sent on every cross-site request would otherwise also travel over plain HTTP, where a network attacker can read it.",
+  "label": "clean",
   "split": "test"
  }
 ]

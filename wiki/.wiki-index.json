@@ -151,6 +151,57 @@
     "created": "2026-07-02",
     "updated": "2026-07-21"
   },
+  "devops/deploying-rails-in-containers-on-aws": {
+    "file": "devops/deploying-rails-in-containers-on-aws.md",
+    "title": "Deploying Rails in Containers on AWS",
+    "aliases": [
+      "dockerized rails deployment",
+      "rails on ecs",
+      "container deployment",
+      "docker deployment",
+      "rolling deploy migrations"
+    ],
+    "tags": [
+      "devops",
+      "docker",
+      "containers",
+      "deployment",
+      "rails",
+      "aws"
+    ],
+    "sections": [
+      "TL;DR",
+      "What a Container Is",
+      "Image vs Container",
+      "Why Deploy with Containers",
+      "The Build Cache",
+      "The Rails Dockerfile",
+      "Config and State",
+      "Running on ECS",
+      "Rolling Deploys",
+      "Migrations in a Rolling Deploy",
+      "Tradeoffs & Gotchas",
+      "Related Concepts",
+      "References"
+    ],
+    "flashcard_ids": [
+      "cmxbxin7j0000481a4i2a9v3k",
+      "cmxbxiqs30001481am3bewqoz",
+      "cmxbxivbm0002481aly0es7z3",
+      "cmxbxiyzb0003481a7ozkp493",
+      "cmxbxj3ej0004481aw2p6fzg7",
+      "cmxbxj8230005481av5bzuhz4",
+      "cmxbxjc4u0006481a15gth8z7",
+      "cmxbxjjkx0007481aqdw4s9l3",
+      "cmxbxjoc30008481ahs95nxfn",
+      "cmxbxjrlq0009481aptmabvw0",
+      "cmxbxjv77000a481aal2f7pt4",
+      "cmxbxjyzy000b481ay3776p9g",
+      "cmxbxk2kf000c481akmzzhus4"
+    ],
+    "created": "2026-12-07",
+    "updated": "2026-12-07"
+  },
   "git/git-restore": {
     "file": "git/git-restore.md",
     "title": "git restore",
@@ -577,10 +628,12 @@
       "cmw1i77u50001uo1anf8vxslh",
       "cmw1i7dbv0002uo1aw598ivis",
       "cmw1i7ful0003uo1axaov0oaz",
-      "cmosqd3r80001h30mwd2tbpht"
+      "cmosqd3r80001h30mwd2tbpht",
+      "cmxppdmcp00037o1aqy8a0i1n",
+      "cmxppdrxl00087o1a7r24og3p"
     ],
     "created": "2026-05-05",
-    "updated": "2026-06-08"
+    "updated": "2026-12-16"
   },
   "rails/delegated-type": {
     "file": "rails/delegated-type.md",
@@ -1102,8 +1155,8 @@
       "cmw1id9he0000k41aw7tj0926",
       "cmwols1jf00006i1a38usa4nr",
       "cmnwwerrb000cfb0mufxjj4ok",
-      "cmne7xw6s01v30msovqrbgfj3",
       "cmw1i401l0000k71ai1jjhe7d",
+      "cmxx0awtt0000pm1a287x5vgx",
       "cmne7yej006db0msoxk3bi7i4",
       "cmw2eqrkk000ca01aorhn79qb",
       "cmowkcjfo0005rb0mzam5b1cn",
@@ -1116,27 +1169,22 @@
       "cmqdhhwjw000g920m3j9xewob",
       "cmqdhhzim000h920manyyvmtv",
       "cmw25907p00000m1aynz1mxam",
-      "cmw2595j100010m1a7j0yu5e5",
       "cmw25981900020m1age1k0h0k",
       "cmw256umd0000fc1aoyno3dk4",
       "cmw256y0n0001fc1ai9jbw4x6",
-      "cmowkwj7c000crb0mmzn3fei7",
       "cmw1t45jk0000711ajtsrklls",
       "cmw1t4a6j0001711axgieqemh",
-      "cmqkr772h0004yb0mweyvp3j9",
       "cmqkr78xu0005yb0mcz8nk08i",
       "cmqkr7aoj0006yb0mslqjly12",
       "cmw259ihc0000aq1aaojh6ges",
       "cmqkr7c6g0007yb0mhhuw37en",
       "cmvj7bk3i00000f1ay79xkf43",
-      "cmw25uv7m000ym81aokaicjid",
+      "cmxx0biz50005pm1ac1ftn26p",
       "cmvj7fs6b00010f1aqwc45bhv",
-      "cmne7xx2y022v0mso8tysqhgq",
+      "cmxx0bbnw0003pm1afpyi5f4m",
       "cmne7xwii01xv0mso1g3ja3xv",
-      "cmne7xwgh01xf0mso5qaqk6cd",
       "cmne7xxh902670msovwgksyrm",
-      "cmpre2fgd000gb20mk1bs7qt0",
-      "cmw258jgd0000tu1ad7vumxte",
+      "cmxx0bola0006pm1akiw3xgmp",
       "cmne7xx7v02410msol21qjnib"
     ],
     "created": "2026-10-23",
@@ -1209,7 +1257,6 @@
       "cmne7xw1v01u10msoxw2b49vt",
       "cmne7xw2401u30msofm43aa2a",
       "cmne7xvym01t50msou805xi7h",
-      "cmne7xwri02050mso5k9tqzu4",
       "cmw1tb1s000007d1al7go1hw2"
     ],
     "created": "2026-04-10",
@@ -1346,7 +1393,6 @@
       "cmne7xq2u00d30msoazu1lx9q",
       "cmw1iainx00005s1airelehgb",
       "cmsczz1wf0005h60mx7pqz6wy",
-      "cmw0yd67d0000tf1a8t8b9enn",
       "cmw0yda9e0001tf1a40hq6dsg",
       "cmne7xwzl02230msoc69hmui0",
       "cmne7xzvq02rh0msoh6nlzufz",
@@ -1384,9 +1430,8 @@
       "References"
     ],
     "flashcard_ids": [
-      "cmne7xoxj002z0msoiuekt37c",
+      "cmxx0bspt0007pm1a81zgnkqk",
       "cmne7xoz0003d0mso56mopmir",
-      "cmne7xp1a003z0msolwwfkqtm",
       "cmne7xp4r004t0mso8om67lfk",
       "cmne7xp80005j0msoxf0ahtrj",
       "cmne7xpbl006d0msopwlifvma",
@@ -1421,7 +1466,6 @@
       "cmne7xwgy01xj0mso3pl7n1ls",
       "cmne7xxbf024v0msolzlfh20f",
       "cmne7y9va056d0mso5h5urtg6",
-      "cmne7yedn06bz0mso8xj7vrk1",
       "cmne7yee906c50msov3oihw0y",
       "cmne7yef106cb0msof3uy8hik",
       "cmne7yegh06cn0msoe57ldd6e",
@@ -1435,14 +1479,11 @@
       "cmprdt7is000ab20m9wpait61",
       "cmqndsb0d0005vy0m3tt0dxe3",
       "cmscztkxc0002rz0me71kgeng",
-      "cmsczygnl0000h60mlvh5uosg",
       "cmsczywkq0001h60muypyd01n",
       "cmsczyybr0002h60mzarbuf0a",
-      "cmsczyznz0003h60m40o3q8hk",
-      "cmw1i8pja0000my1acntkbf2w",
+      "cmxx0c1wd0008pm1amlq08if7",
+      "cmxx0b4ew0002pm1a8luhunk3",
       "cmsczz0zt0004h60miu3bwcn7",
-      "cmsczz8nn000ah60mv92jn82k",
-      "cmsczzb9o000ch60m3bb9o9dh",
       "cmso9yhxg000ex90m1zha8a5n",
       "cmso9ykbq000fx90mszoruik6",
       "cmso9ym98000gx90mh7e0m70z",
@@ -1478,7 +1519,7 @@
       "cmwd7t91e00003r1a17suzm25",
       "cmwd7tem700013r1aj3mvgkng",
       "cmwd845u000023r1a0sf8r4f5",
-      "cmwd84ahi00033r1a8w53f9mv"
+      "cmxx0bezd0004pm1axgo6f1sh"
     ],
     "created": "2026-11-12",
     "updated": "2026-11-12"
@@ -1699,7 +1740,6 @@
     ],
     "flashcard_ids": [
       "cmr3mfpvn000avi0mwndjb23g",
-      "cmw25gau200026a1acxlfk0uw",
       "cmw25gkba00046a1amgas8di9",
       "cmw25gowp00056a1ahv3lwwur",
       "cmw25gr8j00066a1amci4dxzu",
@@ -1997,56 +2037,5 @@
     ],
     "created": "2026-07-15",
     "updated": "2026-12-10"
-  },
-  "devops/deploying-rails-in-containers-on-aws": {
-    "file": "devops/deploying-rails-in-containers-on-aws.md",
-    "title": "Deploying Rails in Containers on AWS",
-    "aliases": [
-      "dockerized rails deployment",
-      "rails on ecs",
-      "container deployment",
-      "docker deployment",
-      "rolling deploy migrations"
-    ],
-    "tags": [
-      "devops",
-      "docker",
-      "containers",
-      "deployment",
-      "rails",
-      "aws"
-    ],
-    "sections": [
-      "TL;DR",
-      "What a Container Is",
-      "Image vs Container",
-      "Why Deploy with Containers",
-      "The Build Cache",
-      "The Rails Dockerfile",
-      "Config and State",
-      "Running on ECS",
-      "Rolling Deploys",
-      "Migrations in a Rolling Deploy",
-      "Tradeoffs & Gotchas",
-      "Related Concepts",
-      "References"
-    ],
-    "flashcard_ids": [
-      "cmxbxin7j0000481a4i2a9v3k",
-      "cmxbxiqs30001481am3bewqoz",
-      "cmxbxivbm0002481aly0es7z3",
-      "cmxbxiyzb0003481a7ozkp493",
-      "cmxbxj3ej0004481aw2p6fzg7",
-      "cmxbxj8230005481av5bzuhz4",
-      "cmxbxjc4u0006481a15gth8z7",
-      "cmxbxjjkx0007481aqdw4s9l3",
-      "cmxbxjoc30008481ahs95nxfn",
-      "cmxbxjrlq0009481aptmabvw0",
-      "cmxbxjv77000a481aal2f7pt4",
-      "cmxbxjyzy000b481ay3776p9g",
-      "cmxbxk2kf000c481akmzzhus4"
-    ],
-    "created": "2026-12-07",
-    "updated": "2026-12-07"
   }
 }

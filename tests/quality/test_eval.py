@@ -8,8 +8,8 @@ from studykit.quality import eval as evaluation
 def test_every_case_is_labelled_and_split():
     cases = json.loads(evaluation.CASES.read_text())
     assert len({c["key"] for c in cases}) == len(cases)
-    assert {c["label"] for c in cases} == {"atomic", "extra", "other", "clean"}
-    for label in ("atomic", "extra", "clean"):
+    assert {c["label"] for c in cases} == {"atomic", "extra", "lookup", "other", "clean"}
+    for label in ("atomic", "extra", "lookup", "clean"):
         splits = {c["split"] for c in cases if c["label"] == label}
         assert splits == {"dev", "test"}, f"{label} needs a held-out half"
 
@@ -29,5 +29,11 @@ def test_catching_a_flawed_card_for_the_wrong_flaw_is_no_catch():
     assert evaluation.failures(evaluation.score([("atomic", ["too_vague"])] * 20)) == ["atomic: caught 0/20"]
 
 
+def test_a_lookup_card_is_caught_only_as_a_lookup():
+    assert evaluation.failures(evaluation.score([("lookup", ["too_vague"])] * 10)) == ["lookup: caught 0/10"]
+    assert evaluation.failures(evaluation.score([("lookup", ["lookup_fact"])] * 10)) == []
+
+
 def test_a_steady_judge_passes():
-    assert evaluation.failures(evaluation.score([("atomic", ["not_atomic"]), ("extra", ["extra_info"]), ("clean", [])])) == []
+    results = [("atomic", ["not_atomic"]), ("extra", ["extra_info"]), ("lookup", ["lookup_fact"]), ("clean", [])]
+    assert evaluation.failures(evaluation.score(results)) == []

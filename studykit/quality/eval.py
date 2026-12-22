@@ -9,8 +9,8 @@ judge's prompt or its model.
     bin/card-quality-eval --model sonnet --effort high   another judge, to compare
     bin/card-quality-eval --only code-   the code cards alone
 
-Labels: `atomic` (asks more than one thing), `extra` (the back says more than asked), `other` (another real
-flaw), `clean` (sound). Exits non-zero below `MINIMUM`, which the judge met when it was set: a change that
+Labels: `atomic` (asks more than one thing), `extra` (the back says more than asked), `lookup` (only a fact a
+reference gives at once: `lookup_fact`, 2026-12-22), `other` (another real flaw), `clean` (sound). Exits non-zero below `MINIMUM`, which the judge met when it was set: a change that
 lets flawed cards through, or starts refusing sound ones, fails here before it reaches the deck.
 """
 import argparse
@@ -28,26 +28,31 @@ CASES = ROOT / "tests" / "quality" / "cases.json"
 # vague would catch nothing here. And at most this many sound cards refused, for anything: the gate denies on any flaw.
 # Atomic sits lower because of one arguable label: "What two rules define DIP?" reads as a closed set, and every
 # judge passes it. Opus high met these on the held-out half (24/26, 32/32, 0/48), and Sonnet high did not (23/26, 29/32, 6/48).
-MINIMUM = {"atomic": 0.9, "extra": 0.95, "clean_false_alarms": 0.05}
+# Lookup (2026-12-22, every case): 14/15 named `lookup_fact`, the 15th refused as extra_info; 0/46 sound cards refused.
+# Seven cards labelled clean then moved to `other`: the judge refused them identically under the rubric before
+# `lookup_fact`, and rightly (React 19 blocks javascript: URLs, bones hold collagen, not gelatin): it had outgrown them.
+MINIMUM = {"atomic": 0.9, "extra": 0.95, "lookup": 0.9, "clean_false_alarms": 0.05}
 STRUCTURAL = {"not_atomic", "extra_info"}
+# The flaw that counts as catching a card of each label: one refused for something else is no catch.
+CATCHES = {"atomic": STRUCTURAL, "extra": STRUCTURAL, "lookup": {"lookup_fact"}}
 
 
 def score(results):
-    """{label: {n, flagged, structural}}; `structural` counts verdicts naming not_atomic or extra_info."""
-    out = collections.defaultdict(lambda: {"n": 0, "flagged": 0, "structural": 0})
+    """{label: {n, flagged, caught}}; `caught` counts verdicts naming the flaw the label is for (`CATCHES`)."""
+    out = collections.defaultdict(lambda: {"n": 0, "flagged": 0, "caught": 0})
     for label, issues in results:
         out[label]["n"] += 1
         out[label]["flagged"] += bool(issues)
-        out[label]["structural"] += bool(set(issues) & STRUCTURAL)
+        out[label]["caught"] += bool(set(issues) & CATCHES.get(label, set()))
     return dict(out)
 
 
 def failures(scores):
     bad = []
-    for label in ("atomic", "extra"):
+    for label in CATCHES:
         s = scores.get(label)
-        if s and s["structural"] / s["n"] < MINIMUM[label]:
-            bad.append(f"{label}: caught {s['structural']}/{s['n']}")
+        if s and s["caught"] / s["n"] < MINIMUM[label]:
+            bad.append(f"{label}: caught {s['caught']}/{s['n']}")
     s = scores.get("clean")
     if s and s["flagged"] / s["n"] > MINIMUM["clean_false_alarms"]:
         bad.append(f"clean: {s['flagged']}/{s['n']} sound cards refused")

@@ -48,7 +48,7 @@ TOOLS = {"mcp__srs__create_card", "mcp__srs__update_card",
          "mcp__srs__create_code_card", "mcp__srs__update_code_card"}
 # What the judge names itself. `not_atomic` and `extra_info` it does not: they are computed from its counts.
 ISSUES = ["incorrect", "too_vague", "ambiguous_front", "opinion_bait", "yes_no", "mismatched", "outdated",
-          "gives_away", "tests_spelling", "padded_code", "fragile", "hidden_dependency"]
+          "lookup_fact", "gives_away", "tests_spelling", "padded_code", "fragile", "hidden_dependency"]
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -243,7 +243,10 @@ def verdict(out, code=False):
         issues.append({"issue": "extra_info",
                        "detail": f"The back says more than the front asks: {'; '.join(extra)}. Take it out of this back; "
                                  "if it is worth keeping, give it a card of its own."})
-    return issues + [i for i in out["issues"] if i.get("issue") in ISSUES]
+    # `lookup_fact` is a plain card's flaw: a code card's counterpart is `tests_spelling`, and its blanks are judged
+    # by what the code shows, so a lookup verdict on one is dropped rather than refusing the card twice over.
+    own = [i for i in out["issues"] if i.get("issue") in ISSUES and not (code and i.get("issue") == "lookup_fact")]
+    return issues + own
 
 
 def judge(card):

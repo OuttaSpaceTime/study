@@ -22,7 +22,6 @@ flashcard_ids:
 - cmne7xq2u00d30msoazu1lx9q
 - cmw1iainx00005s1airelehgb
 - cmsczz1wf0005h60mx7pqz6wy
-- cmw0yd67d0000tf1a8t8b9enn
 - cmw0yda9e0001tf1a40hq6dsg
 - cmne7xwzl02230msoc69hmui0
 - cmne7xzvq02rh0msoh6nlzufz
